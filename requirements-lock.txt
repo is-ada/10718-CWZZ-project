@@ -1,0 +1,7 @@
+pandas==2.3.3
+numpy==2.2.6
+pyarrow==25.0.1
+duckdb==1.5.5
+requests==2.32.5
+airportsdata==20260315
+pytest==9.1.1

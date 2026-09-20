@@ -1,0 +1,13 @@
+{
+  "rows": 566713,
+  "duplicate_ids": 0,
+  "invalid_timestamps": 0,
+  "origin_weather_matched": 562872,
+  "destination_weather_matched": 562951,
+  "future_weather_violations": 0,
+  "future_history_violations": 0,
+  "full_history_window_rows": 566713,
+  "no_history_rows": 0,
+  "month": "2019-09",
+  "processing_signature": "cfa5998a79f8007d0fce87767503945e387ee46fae5e373cd35b75aeb5b700ea"
+}

@@ -1,0 +1,13 @@
+data/raw/
+data/interim/
+data/processed/
+data/release_assets/
+data/.release-cache/
+data/*.duckdb*
+data/logs/
+data/*.log
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.DS_Store
+.venv/

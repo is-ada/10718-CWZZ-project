@@ -1,0 +1,16 @@
+{
+  "start_year": 2016,
+  "end_year": 2026,
+  "core_airports": ["ATL", "DFW", "DEN", "ORD", "LAX", "JFK", "LAS", "MCO", "MIA", "CLT", "SEA", "PHX", "EWR", "SFO", "IAH", "BOS", "FLL", "MSP", "LGA", "DTW", "PHL", "SLC", "BWI", "DCA", "SAN", "IAD", "TPA", "BNA", "AUS", "MDW"],
+  "airport_scope": "either_endpoint",
+  "prediction_hours_before_departure": 2,
+  "weather_latency_minutes": 15,
+  "weather_max_age_hours": 3,
+  "history_reporting_lag_days": 90,
+  "history_window_days": 30,
+  "booking_horizon_days": 30,
+  "train_end": "2023-12-31",
+  "validation_end": "2024-12-31",
+  "test_end": "2025-12-31",
+  "download_workers": 8
+}

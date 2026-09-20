@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cwzz-flight-data"
+version = "0.1.0"
+description = "BTS and NOAA LCDv2 data pipeline for weather-aware flight disruption baselines"
+requires-python = ">=3.10"
+dependencies = [
+  "pandas>=2.2,<3", "numpy>=1.26,<3", "pyarrow>=18,<26",
+  "duckdb>=1.4,<1.6", "requests>=2.31,<3", "airportsdata>=20250909"
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

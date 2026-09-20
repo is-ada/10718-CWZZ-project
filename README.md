@@ -1,1 +1,166 @@
-# 10718-CWZZ-project
+# Weather-aware flight disruption data
+
+Data preparation for the [project proposal](docs/scope_and_proposal.md). The pipeline
+downloads BTS Reporting Carrier On-Time Performance and NOAA LCD **Version 2**, then
+produces common, time-aware inputs for historical-frequency, weather-rule, tree, and
+zero-shot LLM baselines.
+
+From the repository root, create an isolated environment with **Python 3.10 or
+later** (the current data build was tested with Python 3.10). On macOS/Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
+python -m pytest -q
+python scripts/download_prepared_data.py
+```
+
+On Windows PowerShell, use `py -3 -m venv .venv` and
+`.venv\Scripts\Activate.ps1`, then the same `python -m pip` / `python` commands.
+An existing virtual environment or Conda environment with a compatible Python is
+also suitable; no particular environment name or local interpreter path is required.
+To match the tested **direct dependency versions**, install
+`python -m pip install -r requirements-lock.txt` before the editable installation.
+The file pins direct dependencies, not every transitive dependency or the OS.
+For notebooks, additionally install `python -m pip install jupyterlab ipykernel`
+and launch `python -m jupyterlab` from this environment.
+
+Prepared data is distributed in the repository's
+[versioned data release](https://github.com/is-ada/10718-CWZZ-project/releases/tag/data-2026-09-19-v1).
+The default download is **13.21 GiB**, restoring **13.35 GiB** of features, labels,
+normalized flights, and weather. Allow at least 16 GiB of free space. The repository
+is private: use an existing Git HTTPS credential with repository access, or supply
+`GH_TOKEN` / `GITHUB_TOKEN` through your environment. Tokens are not saved in files.
+An SSH-only Git login does not automatically authenticate the HTTPS Releases API.
+
+```bash
+# Optional smaller download: fixed booking/travel-day snapshots and labels only.
+python scripts/download_prepared_data.py --profile models
+
+# Verify every restored file against the version-controlled SHA-256 manifest.
+python scripts/download_prepared_data.py --verify-only
+```
+
+The default `all` profile includes the cleaned history needed to choose arbitrary
+booking times; `models` does not. Re-running the downloader skips verified files
+and resumes interrupted transfers. It rebuilds the DuckDB catalog with local paths.
+Downloaded archives are removed after successful extraction. Existing files with
+different checksums are preserved; use a fresh `--data-dir` for another snapshot.
+For a models-only installation, also pass `--profile models` when verifying.
+See [data distribution details](docs/data_distribution.md) for manifest and release layout.
+
+To reproduce from the original BTS/NOAA sources instead, run
+`python scripts/prepare_data.py`. Raw plus generated data occupies about 52 GiB,
+with additional temporary working space needed. Existing completed source downloads
+are reused. Use `--workers 1` to reduce feature-building memory use.
+
+The local download contains January 2016–June 2026 flights involving **at least one
+of 30 configured major airports**. Weather is collected for mapped counterpart
+airports too. See [the data guide](docs/data_guide.md) for coverage, assumptions,
+schemas, source links, and limitations, or the [中文数据说明](docs/data_guide_zh.md).
+The measured results of this run are in
+[data/reports/summary.json](data/reports/summary.json).
+
+```python
+from flight_delay.dataset import load_dataset, empirical_probabilities, iter_batches
+
+# Same safe feature interface for both ML and the non-ML frequency baseline.
+X, y, metadata = load_dataset(
+    horizon="travel_day", split="test", task="cancellation", limit=10_000
+)
+probabilities = empirical_probabilities(X)
+
+# This loader reads the precomputed 30-day booking reference snapshot.
+X_booking, y_booking, metadata = load_dataset(
+    horizon="booking", split="test", task="delay", limit=10_000
+)
+
+# Full training data should be streamed to keep memory use bounded.
+for X_batch, y_batch, metadata in iter_batches(split="train", task="delay"):
+    pass  # train/export with the model of your choice
+```
+
+**Booking time is selectable.** Use `build_booking_dataset` to recompute inputs
+at the requested time; changing the timestamp on a cached feature row is unsafe.
+The existing full-size `booking/` table remains a 30-day reference snapshot.
+
+```python
+import duckdb
+from flight_delay.booking import build_booking_dataset
+
+with duckdb.connect("data/flight_delay.duckdb", read_only=True) as con:
+    requests = con.sql("""
+        SELECT flight_id FROM flights
+        WHERE flight_date = DATE '2025-07-15' AND timestamp_valid
+        ORDER BY flight_id LIMIT 20
+    """).df()
+
+# One absolute booking time for this cohort; include Z or an explicit UTC offset.
+booking = build_booking_dataset(requests, booking_time="2025-07-01T12:00:00Z")
+X, y, metadata = booking.for_task("cancellation")
+probabilities = empirical_probabilities(X)
+booking.save("data/processed/my_booking_queries")
+
+# Alternative: seven days before each flight; optional weather is AT BOOKING.
+booking_7d = build_booking_dataset(
+    requests, lead_time_hours=7 * 24, include_weather=True
+)
+```
+
+For a different time per row, supply `flight_id,booking_time` columns in a
+DataFrame or CSV; add unique `query_id` values when comparing multiple queries
+for the same flight. These queries share the same flight label and split.
+
+```bash
+python scripts/build_booking_features.py --requests requests.csv \
+  --output data/processed/my_booking_queries
+
+# Here flight_ids.csv has only flight_id; use one relative lead time for all rows.
+python scripts/build_booking_features.py --requests flight_ids.csv \
+  --lead-time-hours 168 --include-weather \
+  --output data/processed/booking_7d
+```
+
+Outputs are `features.parquet`, separate `labels.parquet`, `schema.json`, and
+label-free LLM `inputs.jsonl`. Custom booking inputs have 47 features, or 89 with
+weather, including `lead_time_hours`. `--history-window-days` selects the size of
+the historical window; its end is always recomputed from booking time. Use bounded
+request batches for large experiments. The API reads normalized Parquet directly
+and does not require rebuilding the full monthly feature tables.
+
+Only past information admitted by the configured availability rules enters the
+feature allowlist: by default a 90-day assumed BTS publication lag, and weather
+at least 15 minutes before booking and no more than three hours old. The archives
+do **not** preserve booking-time schedule revisions or original publication
+versions, so this is an as-of backtest under stated assumptions. Training labels
+and calibration data must also have been available before the evaluated booking
+time; a flight-date train/test split alone does not guarantee that.
+
+The delay task includes only non-cancelled, non-diverted flights with recorded
+arrival delay. Classes are **0: <15 minutes**, **1: 15–59 minutes**, **2: ≥60 minutes**.
+Feature loaders exclude IDs, labels, actual operational measurements, and delay causes.
+Missing values are preserved; fit encoders and imputers on training data only.
+
+```python
+import duckdb
+con = duckdb.connect("data/flight_delay.duckdb", read_only=True)
+con.sql("SELECT split, count(*) FROM labels GROUP BY split").show()
+```
+
+- Train: 2016–2023; validation: 2024; test: 2025; recent test: available 2026.
+- Parquet: `data/processed/{booking,travel_day,labels}/YYYY-MM.parquet`.
+- LLM inputs: `data/processed/llm/*.jsonl`; matching labels are separate Parquet files.
+- Inspectable example: `data/processed/example_travel_day.csv`.
+- Tests: `python -m pytest -q`.
+- Custom booking smoke test on real flights: `python scripts/validate_booking_queries.py`.
+- Verify downloaded prepared data: `python scripts/download_prepared_data.py --verify-only`.
+- Audit a build including original source downloads: `python scripts/validate_data.py --verify-downloads`.
+
+Large datasets are release attachments; their manifests are tracked under
+`data/releases/`. Source code, configuration, documentation, and coverage reports
+are committed to Git. Raw publisher downloads, generated local copies, transfer
+caches, and DuckDB files are ignored by Git. The DuckDB
+views reference this checkout's absolute paths; after moving the checkout, recreate
+them with `python scripts/prepare_data.py --stage catalog`.

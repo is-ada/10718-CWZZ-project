@@ -1,0 +1,13 @@
+{
+  "rows": 500140,
+  "duplicate_ids": 0,
+  "invalid_timestamps": 1,
+  "origin_weather_matched": 497101,
+  "destination_weather_matched": 497173,
+  "future_weather_violations": 0,
+  "future_history_violations": 0,
+  "full_history_window_rows": 500140,
+  "no_history_rows": 0,
+  "month": "2022-01",
+  "processing_signature": "cfa5998a79f8007d0fce87767503945e387ee46fae5e373cd35b75aeb5b700ea"
+}

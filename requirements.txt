@@ -1,0 +1,7 @@
+pandas>=2.2,<3
+numpy>=1.26,<3
+pyarrow>=18,<26
+duckdb>=1.4,<1.6
+requests>=2.31,<3
+airportsdata>=20250909
+pytest>=8,<10

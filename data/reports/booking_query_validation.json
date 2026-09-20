@@ -1,0 +1,18 @@
+{
+  "generated_at_utc": "2026-09-19T07:49:17.002348+00:00",
+  "query_rows": 9,
+  "unique_flights": 3,
+  "history_comparisons": 252,
+  "cached_snapshot_comparisons": 402,
+  "history_mismatches": 0,
+  "cached_snapshot_mismatches": 0,
+  "weather_cutoff_violations": 0,
+  "lead_time_hours": [
+    720,
+    168,
+    2
+  ],
+  "model_feature_count": 89,
+  "output_directory": "processed/booking_query_example",
+  "note": "Real-data input validation, not a model performance benchmark."
+}
