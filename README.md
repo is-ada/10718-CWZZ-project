@@ -158,6 +158,22 @@ con.sql("SELECT split, count(*) FROM labels GROUP BY split").show()
 - Verify downloaded prepared data: `python scripts/download_prepared_data.py --verify-only`.
 - Audit a build including original source downloads: `python scripts/validate_data.py --verify-downloads`.
 
+## Baselines
+
+The baseline assignment writeup is [docs/baselines_report.md](docs/baselines_report.md)
+(PDF: `docs/baselines_report.pdf`, built by `python scripts/build_report_pdf.py`).
+All baselines use one split, outcome and metric set, defined in
+`src/flight_delay/evaluation.py`:
+
+```bash
+python -m pip install -e '.[baselines]'   # scikit-learn, markdown
+python scripts/run_baselines.py --skip-llm   # non-ML + logistic regression, full 2025 test
+python scripts/run_baselines.py              # adds the zero-shot LLM subsample (needs `claude` CLI)
+```
+
+Results are written to `results/baselines/metrics.{csv,json}`. LLM prompts and raw
+responses are cached in `results/llm/`, and re-runs reuse them.
+
 Large datasets are release attachments; their manifests are tracked under
 `data/releases/`. Source code, configuration, documentation, and coverage reports
 are committed to Git. Raw publisher downloads, generated local copies, transfer
