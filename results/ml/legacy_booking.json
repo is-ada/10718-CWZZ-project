@@ -1,0 +1,10 @@
+{
+  "choice_sets": 1513114,
+  "flights": 4670973,
+  "picked_disruption_rate": 0.08663986983135441,
+  "uninformed_pick_rate": 0.1008644300173829,
+  "oracle_pick_rate": 0.02456457345580042,
+  "relative_reduction_vs_uninformed": 0.14102652623503686,
+  "picks_unscored_unknown_outcome": 0,
+  "fit_rows": 1938372
+}

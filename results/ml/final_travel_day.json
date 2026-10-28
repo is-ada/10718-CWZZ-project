@@ -1,0 +1,17 @@
+{
+  "name": "lightgbm trial 03",
+  "spec": {
+    "family": "lightgbm",
+    "train_years": 5.0,
+    "params": {
+      "learning_rate": 0.03031588166611541,
+      "num_leaves": 206,
+      "min_child_samples": 608,
+      "feature_fraction": 0.8277421418742906,
+      "bagging_fraction": 0.8046596260631187,
+      "lambda_l2": 0.05057631732834418,
+      "cat_smooth": 47.3713673741198
+    }
+  },
+  "selected_on": "2024 quarterly folds, pooled recall_at_fpr5_in_period"
+}

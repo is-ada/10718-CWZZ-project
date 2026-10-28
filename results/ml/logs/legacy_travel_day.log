@@ -1,0 +1,1 @@
+{'fraction_flagged': 0.05, 'days': 365, 'flights': 6498968, 'flagged': 325119, 'precision': 0.32185753524094257, 'recall': 0.16070460496509995, 'base_rate': 0.10019207667926303, 'fit_rows': 1938372}

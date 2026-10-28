@@ -1,4 +1,4 @@
-"""Render docs/baselines_report.md to docs/baselines_report.pdf (python-markdown + headless Chrome)."""
+"""Render a docs/*.md report (default docs/baselines_report.md) to PDF (python-markdown + headless Chrome)."""
 import subprocess
 import tempfile
 import sys
@@ -22,7 +22,7 @@ img { max-width: 100%; }
 
 
 def main(source=ROOT / "docs/baselines_report.md"):
-    source = Path(source)
+    source = Path(source).resolve()
     body = markdown.markdown(source.read_text(), extensions=["tables", "fenced_code", "sane_lists"])
     html = source.with_suffix(".html")
     html.write_text(f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{body}</body></html>")

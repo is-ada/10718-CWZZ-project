@@ -1,0 +1,9 @@
+{
+  "rule": "last_year_quarter",
+  "description": "same quarter one year earlier",
+  "mean_abs_deviation_from_5pct_2024": {
+    "recent": 0.04883984762816238,
+    "last_year_quarter": 0.01486934427488663,
+    "last_year": 0.026399297377424066
+  }
+}

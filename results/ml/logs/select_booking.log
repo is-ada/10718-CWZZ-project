@@ -1,0 +1,54 @@
+[      0s] stage 2 candidates: ['lightgbm trial 08', 'lightgbm trial 03', 'lightgbm trial 15', 'logistic C=0.01', 'mlp (128, 64) alpha=0.0001', 'lightgbm default params', 'random forest leaf=500 max_features=0.1']
+[     10s] 2024Q1 booking: fit 2,055,151 calibration 1,635,919 test 1,535,987
+[     41s]   lightgbm trial 15: 30s, trees 51
+[     54s] 2024Q1 booking: fit 1,818,902 calibration 1,635,919 test 1,535,987
+[     89s]   logistic C=0.01: 30s
+[    119s]   mlp (128, 64) alpha=0.0001: 30s
+[    150s]   lightgbm default params: 31s, trees 84
+[    236s]   random forest leaf=500 max_features=0.1: 87s
+[    263s] 2024Q1 booking: fit 1,948,567 calibration 1,635,919 test 1,535,987
+[    303s]   lightgbm trial 08: 41s, trees 65
+[    365s]   lightgbm trial 03: 62s, trees 92
+[    381s] 2024Q2 booking: fit 2,062,455 calibration 1,610,758 test 1,675,359
+[    418s]   lightgbm trial 15: 37s, trees 88
+[    433s] 2024Q2 booking: fit 1,902,646 calibration 1,610,758 test 1,675,359
+[    467s]   logistic C=0.01: 29s
+[    495s]   mlp (128, 64) alpha=0.0001: 28s
+[    538s]   lightgbm default params: 43s, trees 237
+[    602s]   random forest leaf=500 max_features=0.1: 64s
+[    630s] 2024Q2 booking: fit 1,940,357 calibration 1,610,758 test 1,675,359
+[    722s]   lightgbm trial 08: 91s, trees 287
+[    812s]   lightgbm trial 03: 90s, trees 284
+[    828s] 2024Q3 booking: fit 2,080,520 calibration 1,516,742 test 1,711,211
+[    861s]   lightgbm trial 15: 33s, trees 55
+[    876s] 2024Q3 booking: fit 1,971,289 calibration 1,516,742 test 1,711,211
+[    911s]   logistic C=0.01: 30s
+[    939s]   mlp (128, 64) alpha=0.0001: 28s
+[    958s]   lightgbm default params: 19s, trees 10
+[   1023s]   random forest leaf=500 max_features=0.1: 65s
+[   1052s] 2024Q3 booking: fit 1,935,878 calibration 1,516,742 test 1,711,211
+[   1096s]   lightgbm trial 08: 45s, trees 81
+[   1171s]   lightgbm trial 03: 74s, trees 141
+[   1187s] 2024Q4 booking: fit 2,087,797 calibration 1,640,908 test 1,656,897
+[   1217s]   lightgbm trial 15: 30s, trees 44
+[   1233s] 2024Q4 booking: fit 2,028,298 calibration 1,640,908 test 1,656,897
+[   1269s]   logistic C=0.01: 31s
+[   1299s]   mlp (128, 64) alpha=0.0001: 30s
+[   1325s]   lightgbm default params: 26s, trees 28
+[   1390s]   random forest leaf=500 max_features=0.1: 65s
+[   1419s] 2024Q4 booking: fit 1,929,206 calibration 1,640,908 test 1,656,897
+[   1450s]   lightgbm trial 08: 31s, trees 28
+[   1513s]   lightgbm trial 03: 63s, trees 166
+[   1529s] selected lightgbm trial 03
+                                     method    units     value    ci_low   ci_high       diff_vs_reference  diff_ci_low  diff_ci_high
+0                         lightgbm trial 15  1525771  0.078043  0.072098  0.084092  A1 published on-time %    -0.006886     -0.005793
+1                    A1 published on-time %  1525771  0.084381  0.078088  0.090743                     NaN          NaN           NaN
+2             A2 major-disruption frequency  1525771  0.084348  0.078121  0.090665  A1 published on-time %    -0.000300      0.000224
+3                     A3 earliest departure  1525771  0.082661  0.076546  0.088804  A1 published on-time %    -0.002157     -0.001266
+4          C logistic regression (baseline)  1525771  0.082348  0.076241  0.088521  A1 published on-time %    -0.002385     -0.001691
+5                           logistic C=0.01  1525771  0.078399  0.072234  0.084857  A1 published on-time %    -0.006696     -0.005254
+6                mlp (128, 64) alpha=0.0001  1525771  0.078100  0.071917  0.084507  A1 published on-time %    -0.006932     -0.005641
+7                   lightgbm default params  1525771  0.078622  0.072419  0.084832  A1 published on-time %    -0.006389     -0.005145
+8   random forest leaf=500 max_features=0.1  1525771  0.077738  0.071752  0.083857  A1 published on-time %    -0.007237     -0.006043
+9                         lightgbm trial 08  1525771  0.077502  0.071391  0.083893  A1 published on-time %    -0.007617     -0.006172
+10                        lightgbm trial 03  1525771  0.077375  0.071231  0.083695  A1 published on-time %    -0.007695     -0.006326

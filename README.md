@@ -174,6 +174,27 @@ python scripts/run_baselines.py              # adds the zero-shot LLM subsample 
 Results are written to `results/baselines/metrics.{csv,json}`. LLM prompts and raw
 responses are cached in `results/llm/`, and re-runs reuse them.
 
+## Initial ML solution
+
+The writeup is [docs/ml_report.md](docs/ml_report.md) (PDF: `docs/ml_report.pdf`, built by
+`python scripts/build_report_pdf.py docs/ml_report.md`). Models and baselines are evaluated on
+rolling quarterly folds (`src/flight_delay/rolling.py`): select on 2024, test on 2025, later test
+on 2026 H1, back-test 2022–2023.
+
+```bash
+python -m pip install -e '.[ml]'                    # adds LightGBM
+export CWZZ_ML_EXTRA=$PWD/data/processed/ml_extra    # or any local folder (6.5 GB)
+python scripts/build_ml_features.py                 # engineered features, ~10 min
+python scripts/run_ml.py tune   --horizon travel_day   # stage 1: 33 configurations
+python scripts/run_ml.py select --horizon travel_day   # stage 2: 2024 quarterly folds
+python scripts/run_ml.py test   --horizon travel_day   # frozen model: 2025, 2026 H1, 2022-23
+python scripts/run_ml.py legacy --horizon travel_day   # old single split, old metrics
+python scripts/analyze_ml.py    --horizon travel_day   # subgroups and calibration
+```
+
+Repeat with `--horizon booking`. Outputs go to `results/ml/` (logs in `results/ml/logs/`).
+A full run of both horizons takes about 5 hours on a 12-core, 32 GB laptop.
+
 Large datasets are release attachments; their manifests are tracked under
 `data/releases/`. Source code, configuration, documentation, and coverage reports
 are committed to Git. Raw publisher downloads, generated local copies, transfer

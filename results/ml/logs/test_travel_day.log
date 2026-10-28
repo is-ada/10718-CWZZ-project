@@ -1,0 +1,91 @@
+[     13s] 2024Q1 travel_day: fit 1,854,603 calibration 1,638,547 test 1,535,987
+[     20s]   threshold windows: recent 1,638,547, last_year_quarter 1,339,577, last_year 1,405,795
+[     51s] 2024Q1 travel_day: fit 1,944,964 calibration 1,638,547 test 1,535,987
+[     59s]   threshold windows: recent 1,638,547, last_year_quarter 1,405,423, last_year 1,474,831
+[    212s]   ML: lightgbm trial 03: 153s, trees 347
+[    229s] 2024Q2 travel_day: fit 1,927,531 calibration 1,587,092 test 1,675,359
+[    236s]   threshold windows: recent 1,587,092, last_year_quarter 1,419,809, last_year 1,416,509
+[    269s] 2024Q2 travel_day: fit 1,938,720 calibration 1,587,092 test 1,675,359
+[    276s]   threshold windows: recent 1,587,092, last_year_quarter 1,490,139, last_year 1,486,240
+[    393s]   ML: lightgbm trial 03: 117s, trees 235
+[    410s] 2024Q3 travel_day: fit 1,990,652 calibration 1,538,555 test 1,711,211
+[    417s]   threshold windows: recent 1,538,555, last_year_quarter 1,470,188, last_year 1,420,762
+[    451s] 2024Q3 travel_day: fit 1,934,279 calibration 1,538,555 test 1,711,211
+[    459s]   threshold windows: recent 1,538,555, last_year_quarter 1,541,880, last_year 1,490,842
+[    586s]   ML: lightgbm trial 03: 127s, trees 275
+[    604s] 2024Q4 travel_day: fit 2,042,269 calibration 1,676,687 test 1,656,897
+[    611s]   threshold windows: recent 1,676,687, last_year_quarter 1,432,615, last_year 1,437,859
+[    644s] 2024Q4 travel_day: fit 1,926,942 calibration 1,676,687 test 1,656,897
+[    652s]   threshold windows: recent 1,676,687, last_year_quarter 1,502,987, last_year 1,508,564
+[    771s]   ML: lightgbm trial 03: 119s, trees 245
+[    782s] threshold rule: last_year_quarter {'recent': 0.04883984762816238, 'last_year_quarter': 0.01486934427488663, 'last_year': 0.026399297377424066}
+[    797s] 2025Q1 travel_day: fit 2,073,186 calibration 1,689,238 test 1,520,512
+[    804s]   threshold windows: recent 1,689,238, last_year_quarter 1,367,282, last_year 1,448,700
+[    835s] 2025Q1 travel_day: fit 1,922,760 calibration 1,689,238 test 1,520,512
+[    843s]   threshold windows: recent 1,689,238, last_year_quarter 1,434,824, last_year 1,520,303
+[    963s]   ML: lightgbm trial 03: 120s, trees 261
+[    981s] 2025Q2 travel_day: fit 2,086,536 calibration 1,639,810 test 1,670,554
+[    989s]   threshold windows: recent 1,639,810, last_year_quarter 1,491,933, last_year 1,462,340
+[   1023s] 2025Q2 travel_day: fit 1,916,754 calibration 1,639,810 test 1,670,554
+[   1031s]   threshold windows: recent 1,639,810, last_year_quarter 1,565,024, last_year 1,534,292
+[   1204s]   ML: lightgbm trial 03: 173s, trees 407
+[   1223s] 2025Q3 travel_day: fit 2,097,475 calibration 1,538,000 test 1,672,859
+[   1231s]   threshold windows: recent 1,538,000, last_year_quarter 1,523,628, last_year 1,461,907
+[   1265s] 2025Q3 travel_day: fit 1,911,684 calibration 1,538,000 test 1,672,859
+[   1273s]   threshold windows: recent 1,538,000, last_year_quarter 1,598,656, last_year 1,533,640
+[   1459s]   ML: lightgbm trial 03: 186s, trees 465
+[   1478s] 2025Q4 travel_day: fit 2,102,525 calibration 1,671,319 test 1,635,043
+[   1486s]   threshold windows: recent 1,671,319, last_year_quarter 1,475,655, last_year 1,461,703
+[   1520s] 2025Q4 travel_day: fit 1,901,051 calibration 1,671,319 test 1,635,043
+[   1529s]   threshold windows: recent 1,671,319, last_year_quarter 1,548,125, last_year 1,533,415
+[   1685s]   ML: lightgbm trial 03: 157s, trees 350
+[   1704s] 2026Q1 travel_day: fit 2,111,822 calibration 1,653,693 test 1,551,690
+[   1711s]   threshold windows: recent 1,653,693, last_year_quarter 1,354,355, last_year 1,454,075
+[   1746s] 2026Q1 travel_day: fit 1,969,022 calibration 1,653,693 test 1,551,690
+[   1754s]   threshold windows: recent 1,653,693, last_year_quarter 1,420,866, last_year 1,525,334
+[   1947s]   ML: lightgbm trial 03: 194s, trees 440
+[   1967s] 2026Q2 travel_day: fit 2,117,218 calibration 1,618,246 test 1,693,721
+[   1975s]   threshold windows: recent 1,618,246, last_year_quarter 1,488,210, last_year 1,448,071
+[   2011s] 2026Q2 travel_day: fit 2,012,865 calibration 1,618,246 test 1,693,721
+[   2019s]   threshold windows: recent 1,618,246, last_year_quarter 1,561,369, last_year 1,519,248
+[   2127s]   ML: lightgbm trial 03: 108s, trees 200
+[   2168s] 2022Q1 travel_day: fit 1,875,716 calibration 1,566,750 test 1,482,669
+[   2173s]   threshold windows: recent 1,566,750, last_year_quarter 943,526, last_year 1,127,418
+[   2202s] 2022Q1 travel_day: fit 1,867,231 calibration 1,566,750 test 1,482,669
+[   2208s]   threshold windows: recent 1,566,750, last_year_quarter 989,949, last_year 1,182,598
+[   2325s]   ML: lightgbm trial 03: 118s, trees 268
+[   2342s] 2022Q2 travel_day: fit 1,857,736 calibration 1,533,579 test 1,586,741
+[   2349s]   threshold windows: recent 1,533,579, last_year_quarter 1,238,829, last_year 1,243,578
+[   2382s] 2022Q2 travel_day: fit 1,881,493 calibration 1,533,579 test 1,586,741
+[   2389s]   threshold windows: recent 1,533,579, last_year_quarter 1,299,489, last_year 1,304,674
+[   2552s]   ML: lightgbm trial 03: 163s, trees 298
+[   2569s] 2022Q3 travel_day: fit 1,845,229 calibration 1,500,586 test 1,616,636
+[   2577s]   threshold windows: recent 1,500,586, last_year_quarter 1,412,326, last_year 1,339,742
+[   2610s] 2022Q3 travel_day: fit 1,898,850 calibration 1,500,586 test 1,616,636
+[   2617s]   threshold windows: recent 1,500,586, last_year_quarter 1,481,936, last_year 1,405,490
+[   2783s]   ML: lightgbm trial 03: 166s, trees 402
+[   2800s] 2022Q4 travel_day: fit 1,827,839 calibration 1,587,753 test 1,553,486
+[   2808s]   threshold windows: recent 1,587,753, last_year_quarter 1,381,004, last_year 1,382,304
+[   2841s] 2022Q4 travel_day: fit 1,913,864 calibration 1,587,753 test 1,553,486
+[   2849s]   threshold windows: recent 1,587,753, last_year_quarter 1,448,897, last_year 1,450,317
+[   2929s]   ML: lightgbm trial 03: 80s, trees 117
+[   2945s] 2023Q1 travel_day: fit 1,809,261 calibration 1,598,660 test 1,503,705
+[   2953s]   threshold windows: recent 1,598,660, last_year_quarter 1,321,384, last_year 1,389,238
+[   2986s] 2023Q1 travel_day: fit 1,929,698 calibration 1,598,660 test 1,503,705
+[   2993s]   threshold windows: recent 1,598,660, last_year_quarter 1,385,667, last_year 1,457,493
+[   3151s]   ML: lightgbm trial 03: 158s, trees 367
+[   3168s] 2023Q2 travel_day: fit 1,789,481 calibration 1,537,931 test 1,594,396
+[   3176s]   threshold windows: recent 1,537,931, last_year_quarter 1,413,354, last_year 1,389,215
+[   3208s] 2023Q2 travel_day: fit 1,944,556 calibration 1,537,931 test 1,594,396
+[   3216s]   threshold windows: recent 1,537,931, last_year_quarter 1,482,472, last_year 1,457,388
+[   3374s]   ML: lightgbm trial 03: 158s, trees 381
+[   3390s] 2023Q3 travel_day: fit 1,769,917 calibration 1,519,494 test 1,650,727
+[   3398s]   threshold windows: recent 1,519,494, last_year_quarter 1,439,571, last_year 1,392,566
+[   3430s] 2023Q3 travel_day: fit 1,960,676 calibration 1,519,494 test 1,650,727
+[   3437s]   threshold windows: recent 1,519,494, last_year_quarter 1,510,141, last_year 1,461,096
+[   3571s]   ML: lightgbm trial 03: 134s, trees 290
+[   3588s] 2023Q4 travel_day: fit 1,749,661 calibration 1,594,459 test 1,608,450
+[   3596s]   threshold windows: recent 1,594,459, last_year_quarter 1,383,793, last_year 1,396,182
+[   3629s] 2023Q4 travel_day: fit 1,953,936 calibration 1,594,459 test 1,608,450
+[   3636s]   threshold windows: recent 1,594,459, last_year_quarter 1,451,839, last_year 1,464,914
+[   3759s]   ML: lightgbm trial 03: 122s, trees 256

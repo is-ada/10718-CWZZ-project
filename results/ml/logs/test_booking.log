@@ -1,0 +1,42 @@
+[     12s] 2025Q1 booking: fit 2,067,516 calibration 1,714,263 test 1,520,512
+[     35s] 2025Q1 booking: fit 1,924,190 calibration 1,714,263 test 1,520,512
+[     85s]   ML: lightgbm trial 03: 50s, trees 108
+[    100s] 2025Q2 booking: fit 2,081,998 calibration 1,657,726 test 1,670,554
+[    126s] 2025Q2 booking: fit 1,918,322 calibration 1,657,726 test 1,670,554
+[    211s]   ML: lightgbm trial 03: 85s, trees 263
+[    228s] 2025Q3 booking: fit 2,094,880 calibration 1,527,456 test 1,672,859
+[    255s] 2025Q3 booking: fit 1,913,768 calibration 1,527,456 test 1,672,859
+[    293s]   ML: lightgbm trial 03: 38s, trees 56
+[    309s] 2025Q4 booking: fit 2,098,582 calibration 1,644,404 test 1,635,043
+[    335s] 2025Q4 booking: fit 1,903,638 calibration 1,644,404 test 1,635,043
+[    382s]   ML: lightgbm trial 03: 46s, trees 93
+[    398s] 2026Q1 booking: fit 2,108,071 calibration 1,693,534 test 1,551,690
+[    423s] 2026Q1 booking: fit 1,945,789 calibration 1,693,534 test 1,551,690
+[    498s]   ML: lightgbm trial 03: 74s, trees 137
+[    514s] 2026Q2 booking: fit 2,116,859 calibration 1,621,743 test 1,693,721
+[    541s] 2026Q2 booking: fit 1,998,849 calibration 1,621,743 test 1,693,721
+[    575s]   ML: lightgbm trial 03: 34s, trees 38
+[    605s] 2022Q1 booking: fit 1,883,474 calibration 1,577,966 test 1,482,669
+[    629s] 2022Q1 booking: fit 1,863,226 calibration 1,577,966 test 1,482,669
+[    662s]   ML: lightgbm trial 03: 33s, trees 1
+[    677s] 2022Q2 booking: fit 1,863,157 calibration 1,541,418 test 1,586,741
+[    703s] 2022Q2 booking: fit 1,875,691 calibration 1,541,418 test 1,586,741
+[    744s]   ML: lightgbm trial 03: 41s, trees 72
+[    760s] 2022Q3 booking: fit 1,849,420 calibration 1,489,811 test 1,616,636
+[    786s] 2022Q3 booking: fit 1,893,203 calibration 1,489,811 test 1,616,636
+[    844s]   ML: lightgbm trial 03: 58s, trees 86
+[    860s] 2022Q4 booking: fit 1,835,151 calibration 1,559,930 test 1,553,486
+[    886s] 2022Q4 booking: fit 1,909,431 calibration 1,559,930 test 1,553,486
+[    967s]   ML: lightgbm trial 03: 80s, trees 249
+[    982s] 2023Q1 booking: fit 1,815,960 calibration 1,615,179 test 1,503,705
+[   1008s] 2023Q1 booking: fit 1,924,835 calibration 1,615,179 test 1,503,705
+[   1060s]   ML: lightgbm trial 03: 52s, trees 116
+[   1075s] 2023Q2 booking: fit 1,795,256 calibration 1,557,200 test 1,594,396
+[   1102s] 2023Q2 booking: fit 1,938,497 calibration 1,557,200 test 1,594,396
+[   1146s]   ML: lightgbm trial 03: 44s, trees 76
+[   1161s] 2023Q3 booking: fit 1,776,974 calibration 1,497,135 test 1,650,727
+[   1189s] 2023Q3 booking: fit 1,955,576 calibration 1,497,135 test 1,650,727
+[   1222s]   ML: lightgbm trial 03: 33s, trees 24
+[   1237s] 2023Q4 booking: fit 1,756,617 calibration 1,581,876 test 1,608,450
+[   1264s] 2023Q4 booking: fit 1,956,831 calibration 1,581,876 test 1,608,450
+[   1333s]   ML: lightgbm trial 03: 69s, trees 190

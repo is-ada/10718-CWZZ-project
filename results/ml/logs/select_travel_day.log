@@ -1,0 +1,51 @@
+[      0s] stage 2 candidates: ['lightgbm trial 08', 'lightgbm trial 03', 'lightgbm trial 01', 'lightgbm default params', 'mlp (256, 128) alpha=0.001', 'random forest leaf=50 max_features=0.1', 'logistic C=0.01']
+[     13s] 2024Q1 travel_day: fit 1,854,603 calibration 1,638,547 test 1,535,987
+[     91s]   lightgbm default params: 69s, trees 331
+[    150s]   mlp (256, 128) alpha=0.001: 59s
+[    259s]   random forest leaf=50 max_features=0.1: 109s
+[    302s]   logistic C=0.01: 43s
+[    320s] 2024Q1 travel_day: fit 1,944,964 calibration 1,638,547 test 1,535,987
+[    422s]   lightgbm trial 08: 103s, trees 268
+[    547s]   lightgbm trial 03: 125s, trees 347
+[    655s]   lightgbm trial 01: 108s, trees 150
+[    671s] 2024Q2 travel_day: fit 1,927,531 calibration 1,587,092 test 1,675,359
+[    781s]   lightgbm default params: 101s, trees 436
+[    855s]   mlp (256, 128) alpha=0.001: 74s
+[    970s]   random forest leaf=50 max_features=0.1: 116s
+[   1016s]   logistic C=0.01: 45s
+[   1035s] 2024Q2 travel_day: fit 1,938,720 calibration 1,587,092 test 1,675,359
+[   1104s]   lightgbm trial 08: 68s, trees 144
+[   1226s]   lightgbm trial 03: 123s, trees 235
+[   1380s]   lightgbm trial 01: 154s, trees 169
+[   1396s] 2024Q3 travel_day: fit 1,990,652 calibration 1,538,555 test 1,711,211
+[   1456s]   lightgbm default params: 52s, trees 179
+[   1529s]   mlp (256, 128) alpha=0.001: 72s
+[   1646s]   random forest leaf=50 max_features=0.1: 118s
+[   1694s]   logistic C=0.01: 48s
+[   1714s] 2024Q3 travel_day: fit 1,934,279 calibration 1,538,555 test 1,711,211
+[   1849s]   lightgbm trial 08: 135s, trees 398
+[   1987s]   lightgbm trial 03: 138s, trees 275
+[   2129s]   lightgbm trial 01: 142s, trees 142
+[   2146s] 2024Q4 travel_day: fit 2,042,269 calibration 1,676,687 test 1,656,897
+[   2220s]   lightgbm default params: 65s, trees 138
+[   2288s]   mlp (256, 128) alpha=0.001: 68s
+[   2416s]   random forest leaf=50 max_features=0.1: 129s
+[   2465s]   logistic C=0.01: 48s
+[   2484s] 2024Q4 travel_day: fit 1,926,942 calibration 1,676,687 test 1,656,897
+[   2577s]   lightgbm trial 08: 93s, trees 225
+[   2680s]   lightgbm trial 03: 103s, trees 245
+[   2777s]   lightgbm trial 01: 97s, trees 112
+[   2787s] selected lightgbm trial 03
+                                    method   units     value    ci_low   ci_high                   diff_vs_reference  diff_ci_low  diff_ci_high  in_period_value  in_period_ci_low  in_period_ci_high         in_period_diff_vs_reference  in_period_diff_ci_low  in_period_diff_ci_high
+0                   A1 published on-time %  592458  0.135559  0.115517  0.154809  A4 weather checklist, history ties     0.000648      0.058639         0.058808          0.052878           0.065708  A4 weather checklist, history ties              -0.068069               -0.043708
+1            A2 major-disruption frequency  592458  0.145474  0.124122  0.166194  A4 weather checklist, history ties     0.008512      0.070289         0.057211          0.050185           0.065042  A4 weather checklist, history ties              -0.069603               -0.045144
+2       A4 weather checklist, history ties  592458  0.105454  0.089244  0.122787                                 NaN          NaN           NaN         0.114562          0.101621           0.128238                                 NaN                    NaN                     NaN
+3         A4b weather checklist, hash ties  592458  0.122945  0.103798  0.141914  A4 weather checklist, history ties     0.011951      0.023029         0.113990          0.102108           0.126105  A4 weather checklist, history ties              -0.005341                0.003704
+4         C logistic regression (baseline)  592458  0.183274  0.165686  0.201007  A4 weather checklist, history ties     0.058974      0.095827         0.165419          0.148576           0.182329  A4 weather checklist, history ties               0.038157                0.062775
+5                  lightgbm default params  592458  0.263683  0.239123  0.287606  A4 weather checklist, history ties     0.131906      0.181849         0.236152          0.214094           0.258562  A4 weather checklist, history ties               0.102915                0.138684
+6               mlp (256, 128) alpha=0.001  592458  0.226003  0.204176  0.247150  A4 weather checklist, history ties     0.097250      0.142509         0.220961          0.199603           0.240598  A4 weather checklist, history ties               0.087609                0.123288
+7   random forest leaf=50 max_features=0.1  592458  0.188553  0.169487  0.208800  A4 weather checklist, history ties     0.068215      0.097108         0.217146          0.197973           0.235978  A4 weather checklist, history ties               0.087578                0.116135
+8                          logistic C=0.01  592458  0.232784  0.207150  0.258963  A4 weather checklist, history ties     0.107078      0.147360         0.211208          0.190976           0.231288  A4 weather checklist, history ties               0.078689                0.113751
+9                        lightgbm trial 08  592458  0.292723  0.265346  0.318800  A4 weather checklist, history ties     0.157765      0.214908         0.248176          0.223743           0.272623  A4 weather checklist, history ties               0.113161                0.153954
+10                       lightgbm trial 03  592458  0.293042  0.265663  0.318472  A4 weather checklist, history ties     0.157287      0.216455         0.250185          0.226871           0.273791  A4 weather checklist, history ties               0.115748                0.154741
+11                       lightgbm trial 01  592458  0.282337  0.255638  0.307532  A4 weather checklist, history ties     0.147073      0.205481         0.247707          0.224615           0.271394  A4 weather checklist, history ties               0.113393                0.152270

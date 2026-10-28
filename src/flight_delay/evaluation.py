@@ -14,8 +14,12 @@ Metrics (see docs/baselines_report.md for how they follow from the decision)
     Booking: ``choice_top1`` - disruption rate of the single flight recommended
     in each choice set: same origin, destination, local date and departure
     period (primary), or the whole day (secondary); >= 2 options.
-    Travel day: ``daily_precision_at`` - precision of the 5% of each day's flights
-    with the highest predicted risk.
+    Travel day (revised): ``warnings_at_threshold`` - each flight is warned when its
+    risk score reaches a threshold fixed beforehand on a calibration window so that
+    5% of non-disrupted flights would be warned; metric = recall, with realized
+    false-alarm rate and precision. No daily quota. ``recall_at_fpr`` is the
+    threshold-free model metric. (``daily_precision_at``, the baselines' original
+    top-5%-per-day metric, is kept for comparison.)
     Probability quality (secondary): Brier score for cancellation and for the
     three conditional delay classes.
 
@@ -148,7 +152,46 @@ def daily_precision_at(df, risk, fraction=0.05, tiebreak=None, group="flight_dat
     return summary, flagged
 
 
-def day_bootstrap(units, reference=None, group="flight_date", n=2000, seed=718):
+def threshold_for_fpr(df, score, fpr=0.05):
+    """Score threshold at which a fraction ``fpr`` of known non-disrupted flights is warned.
+
+    Used on a calibration window *before* the evaluated period, so the threshold is
+    fixed in advance. Warnings fire when score >= threshold.
+    """
+    score = np.asarray(score, dtype=float)
+    negatives = score[(df.disrupted == 0).to_numpy()]
+    return float(np.quantile(negatives, 1 - fpr, method="higher"))
+
+
+def warnings_at_threshold(df, score, threshold):
+    """Per-flight warnings (score >= threshold), with no daily quota.
+
+    Returns (summary, positives): positives has one row per disrupted flight with
+    ``warned``, for day-clustered bootstrap of recall.
+    """
+    score = pd.Series(np.asarray(score, dtype=float), index=df.index)
+    warned = score.ge(threshold)
+    known = df.disrupted.notna()
+    pos, neg = known & df.disrupted.eq(1), known & df.disrupted.eq(0)
+    per_day = warned.groupby(df.flight_date).mean()
+    summary = {
+        "flights": int(len(df)), "threshold": float(threshold),
+        "recall": float(warned[pos].mean()), "false_alarm_rate": float(warned[neg].mean()),
+        "precision": float(df.loc[warned & known, "disrupted"].mean()) if (warned & known).any() else float("nan"),
+        "warning_rate": float(warned.mean()), "base_rate": float(df.loc[known, "disrupted"].mean()),
+        "max_daily_warning_share": float(per_day.max()), "days_with_over_20pct_warned": int(per_day.gt(0.2).sum()),
+    }
+    positives = df.loc[pos, ["flight_date", "flight_id"]].assign(warned=warned[pos].astype(float).values)
+    return summary, positives
+
+
+def recall_at_fpr(df, score, fpr=0.05):
+    """Model metric: recall when the threshold is set *within* the period so that the
+    false-alarm rate equals ``fpr`` (a point on the ROC curve, pooled over all flights)."""
+    return warnings_at_threshold(df, score, threshold_for_fpr(df, score, fpr))
+
+
+def day_bootstrap(units, reference=None, group="flight_date", n=2000, seed=718, column="disrupted"):
     """95% intervals for each method's hit rate, resampling whole days.
 
     ``units`` maps method -> DataFrame with ``group`` and ``disrupted`` (one row per
@@ -161,7 +204,7 @@ def day_bootstrap(units, reference=None, group="flight_date", n=2000, seed=718):
     weights = rng.multinomial(len(days), np.full(len(days), 1 / len(days)), size=n)
     rates = {}
     for name, u in units.items():
-        g = u.groupby(group).disrupted.agg(["sum", "count"]).reindex(days, fill_value=0)
+        g = u.groupby(group)[column].agg(["sum", "count"]).reindex(days, fill_value=0)
         rates[name] = (weights @ g["sum"].to_numpy()) / (weights @ g["count"].to_numpy())
     out = {}
     for name, r in rates.items():

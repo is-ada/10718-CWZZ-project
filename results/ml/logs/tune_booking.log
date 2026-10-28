@@ -1,0 +1,38 @@
+[     20s] validation sample 2,053,245 flights
+[     28s] train_years=1.0: fit 2,000,000
+[     64s] lightgbm trial 10: picked_disruption_rate=0.0783, disruption_brier=0.0799
+[     98s] lightgbm trial 12: picked_disruption_rate=0.0782, disruption_brier=0.0799
+[    146s] lightgbm trial 15: picked_disruption_rate=0.0780, disruption_brier=0.0795
+[    155s] train_years=2.0: fit 2,000,000
+[    192s] lightgbm trial 02: picked_disruption_rate=0.0798, disruption_brier=0.0801
+[    216s] lightgbm trial 04: picked_disruption_rate=0.0795, disruption_brier=0.0798
+[    254s] lightgbm trial 06: picked_disruption_rate=0.0796, disruption_brier=0.0799
+[    280s] lightgbm trial 07: picked_disruption_rate=0.0789, disruption_brier=0.0798
+[    302s] lightgbm trial 09: picked_disruption_rate=0.0792, disruption_brier=0.0803
+[    343s] lightgbm trial 13: picked_disruption_rate=0.0810, disruption_brier=0.0834
+[    385s] lightgbm trial 14: picked_disruption_rate=0.0791, disruption_brier=0.0800
+[    422s] lightgbm trial 16: picked_disruption_rate=0.0791, disruption_brier=0.0798
+[    463s] lightgbm trial 17: picked_disruption_rate=0.0799, disruption_brier=0.0802
+[    499s] lightgbm trial 18: picked_disruption_rate=0.0781, disruption_brier=0.0797
+[    509s] train_years=3.0: fit 1,818,902
+[    551s] lightgbm trial 00: picked_disruption_rate=0.0804, disruption_brier=0.0800
+[    594s] lightgbm trial 05: picked_disruption_rate=0.0793, disruption_brier=0.0803
+[    632s] logistic C=0.01: picked_disruption_rate=0.0778, disruption_brier=0.0796
+[    667s] logistic C=0.1: picked_disruption_rate=0.0780, disruption_brier=0.0796
+[    705s] logistic C=1.0: picked_disruption_rate=0.0780, disruption_brier=0.0796
+[    742s] logistic C=10.0: picked_disruption_rate=0.0780, disruption_brier=0.0795
+[    829s] random forest leaf=50 max_features=0.1: picked_disruption_rate=0.0804, disruption_brier=0.0797
+[   1020s] random forest leaf=50 max_features=0.3: picked_disruption_rate=0.0814, disruption_brier=0.0802
+[   1093s] random forest leaf=500 max_features=0.1: picked_disruption_rate=0.0800, disruption_brier=0.0797
+[   1243s] random forest leaf=500 max_features=0.3: picked_disruption_rate=0.0808, disruption_brier=0.0799
+[   1275s] mlp (64,) alpha=0.0001: picked_disruption_rate=0.0795, disruption_brier=0.0792
+[   1311s] mlp (128, 64) alpha=0.0001: picked_disruption_rate=0.0782, disruption_brier=0.0791
+[   1357s] mlp (256, 128) alpha=0.001: picked_disruption_rate=0.0788, disruption_brier=0.0795
+[   1390s] lightgbm default params: picked_disruption_rate=0.0784, disruption_brier=0.0802
+[   1416s] lightgbm default, history-only features: picked_disruption_rate=0.0794, disruption_brier=0.0804
+[   1427s] train_years=5.0: fit 1,948,567
+[   1509s] lightgbm trial 01: picked_disruption_rate=0.0782, disruption_brier=0.0796
+[   1559s] lightgbm trial 03: picked_disruption_rate=0.0774, disruption_brier=0.0795
+[   1602s] lightgbm trial 08: picked_disruption_rate=0.0767, disruption_brier=0.0796
+[   1641s] lightgbm trial 11: picked_disruption_rate=0.0797, disruption_brier=0.0807
+[   1677s] lightgbm trial 19: picked_disruption_rate=0.0787, disruption_brier=0.0799

@@ -1,0 +1,38 @@
+[     24s] validation sample 2,053,245 flights
+[     34s] train_years=1.0: fit 2,000,000
+[    112s] lightgbm trial 10: recall_at_fpr5_in_period=0.2026, disruption_brier=0.0776
+[    167s] lightgbm trial 12: recall_at_fpr5_in_period=0.2118, disruption_brier=0.0769
+[    252s] lightgbm trial 15: recall_at_fpr5_in_period=0.2213, disruption_brier=0.0757
+[    264s] train_years=2.0: fit 2,000,000
+[    331s] lightgbm trial 02: recall_at_fpr5_in_period=0.2276, disruption_brier=0.0756
+[    406s] lightgbm trial 04: recall_at_fpr5_in_period=0.2217, disruption_brier=0.0760
+[    492s] lightgbm trial 06: recall_at_fpr5_in_period=0.2343, disruption_brier=0.0753
+[    570s] lightgbm trial 07: recall_at_fpr5_in_period=0.2340, disruption_brier=0.0753
+[    614s] lightgbm trial 09: recall_at_fpr5_in_period=0.2113, disruption_brier=0.0766
+[    671s] lightgbm trial 13: recall_at_fpr5_in_period=0.1939, disruption_brier=0.0777
+[    750s] lightgbm trial 14: recall_at_fpr5_in_period=0.2348, disruption_brier=0.0754
+[    891s] lightgbm trial 16: recall_at_fpr5_in_period=0.2345, disruption_brier=0.0753
+[    988s] lightgbm trial 17: recall_at_fpr5_in_period=0.2277, disruption_brier=0.0761
+[   1052s] lightgbm trial 18: recall_at_fpr5_in_period=0.2343, disruption_brier=0.0752
+[   1064s] train_years=3.0: fit 1,854,603
+[   1129s] lightgbm trial 00: recall_at_fpr5_in_period=0.2275, disruption_brier=0.0756
+[   1199s] lightgbm trial 05: recall_at_fpr5_in_period=0.2327, disruption_brier=0.0754
+[   1256s] logistic C=0.01: recall_at_fpr5_in_period=0.2058, disruption_brier=0.0766
+[   1317s] logistic C=0.1: recall_at_fpr5_in_period=0.2047, disruption_brier=0.0767
+[   1376s] logistic C=1.0: recall_at_fpr5_in_period=0.2044, disruption_brier=0.0768
+[   1437s] logistic C=10.0: recall_at_fpr5_in_period=0.2040, disruption_brier=0.0768
+[   1564s] random forest leaf=50 max_features=0.1: recall_at_fpr5_in_period=0.2162, disruption_brier=0.0769
+[   1873s] random forest leaf=50 max_features=0.3: recall_at_fpr5_in_period=0.2114, disruption_brier=0.0771
+[   2007s] random forest leaf=500 max_features=0.1: recall_at_fpr5_in_period=0.1995, disruption_brier=0.0773
+[   2306s] random forest leaf=500 max_features=0.3: recall_at_fpr5_in_period=0.1938, disruption_brier=0.0771
+[   2367s] mlp (64,) alpha=0.0001: recall_at_fpr5_in_period=0.2241, disruption_brier=0.0759
+[   2435s] mlp (128, 64) alpha=0.0001: recall_at_fpr5_in_period=0.2149, disruption_brier=0.0763
+[   2514s] mlp (256, 128) alpha=0.001: recall_at_fpr5_in_period=0.2280, disruption_brier=0.0756
+[   2591s] lightgbm default params: recall_at_fpr5_in_period=0.2331, disruption_brier=0.0754
+[   2638s] lightgbm default, history-only features: recall_at_fpr5_in_period=0.2215, disruption_brier=0.0760
+[   2653s] train_years=5.0: fit 1,944,964
+[   2821s] lightgbm trial 01: recall_at_fpr5_in_period=0.2437, disruption_brier=0.0748
+[   2976s] lightgbm trial 03: recall_at_fpr5_in_period=0.2454, disruption_brier=0.0746
+[   3100s] lightgbm trial 08: recall_at_fpr5_in_period=0.2526, disruption_brier=0.0744
+[   3152s] lightgbm trial 11: recall_at_fpr5_in_period=0.2162, disruption_brier=0.0770
+[   3231s] lightgbm trial 19: recall_at_fpr5_in_period=0.2301, disruption_brier=0.0758
