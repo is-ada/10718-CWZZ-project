@@ -1,0 +1,686 @@
+% !TeX program = xelatex
+% Current ICML report, including table captions, labels, and cross-references.
+% On Overleaf, use this main.tex with the ICML .sty files alongside it.
+% This is the submitted version of the ML-solution report. Build: xelatex main.tex (twice).
+\documentclass{article}
+\makeatletter
+\def\input@path{{overleaf/}{docs/overleaf/}}
+\makeatother
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{hyperref}
+\usepackage[preprint]{icml2026}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{textcomp}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{fvextra}
+\usepackage{placeins}
+\usepackage{etoolbox}
+
+% No corresponding-author email was supplied; omit that optional line.
+\makeatletter
+\let\icmlcorrespondingauthor@text\@empty
+\patchcmd{\printAffiliationsAndNotice}
+  {{ }Correspondence to: \icmlcorrespondingauthor@text.}{}{}
+  {\PackageError{ml-report}{Could not omit the empty contact line}{}}
+\makeatother
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\DefineVerbatimEnvironment{Prompt}{Verbatim}{%
+  fontsize=\fontsize{8}{10}\selectfont,breaklines=true,breakanywhere=true,
+  breaksymbolleft={},breaksymbolright={},
+  frame=single,rulecolor=\color{black!20},framesep=4pt}
+\setlength{\emergencystretch}{1em}
+
+\icmltitlerunning{Weather-Aware Flight Disruption Prediction}
+\begin{document}
+\raggedbottom
+\twocolumn[
+  \icmltitle{Weather-Aware Flight Disruption Prediction}
+  \begin{icmlauthorlist}
+    \icmlauthor{Ada Chen}{cmu}
+    \icmlauthor{Frank Wu}{cmu}
+    \icmlauthor{Oliver Zhang}{cmu}
+    \icmlauthor{Tianjie Zhang}{cmu}
+  \end{icmlauthorlist}
+  \icmlaffiliation{cmu}{Carnegie Mellon University, Pittsburgh, Pennsylvania, USA}
+  \icmlkeywords{flight disruption prediction, weather, gradient-boosted trees, model selection}
+  \vskip 0.3in
+]
+\icmltitlerunning{Weather-Aware Flight Disruption Prediction}
+\printAffiliationsAndNotice{}
+
+
+\section{Revisions from the Previous Assignment}
+\label{sec:revisions}
+Midpoint feedback marked three parts of the baseline study as Needs Work: the travel-day warning
+capacity, the corresponding evaluation metric, and the temporal validation design. The zero-shot
+LLM baseline met expectations but drew a comment, which we also act on. Everything else met
+expectations and is unchanged.
+
+\subsection{Travel-day capacity and metric}
+The baseline study used a daily top-5\% warning budget. This constraint does not reflect an
+individual traveler's decision: on a severe-weather day many flights may be disrupted, and a
+passenger cares about the risk of their own flight rather than its rank among that day's flights.
+
+We therefore replace the daily quota with a threshold fixed before each quarter begins. A flight
+is warned when its predicted risk is at or above this threshold. The threshold is the score that
+would have warned 5\% of non-disrupted trips in the same quarter one year earlier (one in 20 trips
+that turn out fine). Because conditions change between years, the false-alarm rate in the new
+quarter is only approximately 5\% (2.9--8.0\% across the 2025 quarters), so we report it for every
+quarter. The primary travel-day metric is recall, the share
+of disrupted trips that were warned. This formulation allows many warnings on a severe-weather day
+and few on a calm day.
+We additionally report the realized false-alarm rate and the frequency of mass-warning days, on
+which more than 20\% of flights are warned. This measures how many disruptions are caught at a
+false-alarm rate we consider tolerable. The booking capacity remains unchanged at one recommendation
+per choice set ($k=1$).
+
+\subsection{Rolling-origin evaluation}
+The baseline study relied on a single 2016--2023 training period and a 2025 test period. To evaluate
+performance across several realistic temporal splits while keeping training data recent, we replace
+this design with rolling-origin quarterly retraining. For each calendar quarter, a model is trained
+only on flight outcomes that would already be published when the quarter begins. This produces the
+18 folds summarized in \cref{tab:folds}.
+
+\begin{table}[t]
+  \caption{Rolling-origin evaluation folds.}
+  \label{tab:folds}
+  \centering
+  \small
+  \begin{tabular}{@{}P{0.20\columnwidth}P{0.27\columnwidth}P{0.42\columnwidth}@{}}
+    \toprule
+    \rowcolor[HTML]{FFFFFF}
+    Purpose & Quarters & Used for \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    Model selection & 2024 Q1--Q4 (4 folds) & Choosing hyperparameters and the final model \\
+    \rowcolor[HTML]{FFFFFF}
+    \textbf{Test} & \textbf{2025 Q1--Q4 (4 folds)} & Reported results; nothing was tuned on it \\
+    \rowcolor[HTML]{EFEFEF}
+    Later test & 2026 Q1--Q2 (2 folds) & Checking that results hold one more year out \\
+    \rowcolor[HTML]{FFFFFF}
+    Back-tests & 2022 Q1--2023 Q4 (8 folds) & Stability of the frozen final model in other years \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Each fold's training data ends 90 days (travel day) or 120 days (booking: 30-day lead plus 90 days)
+before the quarter starts. The newest training data is therefore at most about six months (travel
+day) or seven months (booking) older than any flight the model predicts. Under the old split, a December 2025 flight was predicted by a model whose newest
+data was 24 months old. The baselines were re-run on exactly these folds (\cref{sec:evaluation}).
+
+\subsection{Removal of the LLM baseline}
+We remove the zero-shot LLM from the current comparison because it does not represent a plausible
+tool for this traveler decision and did not outperform the simple rules in the baseline study. The
+revised comparison uses non-ML rules that travelers can apply in practice---published on-time
+percentage, earliest departure, and current weather---together with logistic regression. The LLM
+results remain documented in the earlier baseline report.
+
+\section{Evaluation Setup}
+\label{sec:evaluation}
+We study two traveler decisions. At booking, 30 days before travel, the system recommends the
+nonstop flight with the lowest predicted disruption risk among comparable options. On the travel
+day, two hours before departure, it warns a ticket holder when predicted risk is at or above a
+threshold fixed in advance. A flight is \emph{disrupted} if it is cancelled, diverted, or arrives at least
+60 minutes late; approximately 10\% of flights in our study satisfy this definition.
+
+Because the travel-day metric and temporal split changed, we re-ran every baseline under the revised
+setup. All baseline and ML methods use the same evaluation folds, evaluation rows, and scoring
+implementation in \path{scripts/run_ml.py}, ensuring a direct comparison. The booking metric is
+unchanged.
+
+Code and result artifacts are available in the
+\href{https://github.com/is-ada/10718-CWZZ-project/tree/ml-solution}{project's GitHub repository}.
+The primary entry points are \path{scripts/run_ml.py} and \path{scripts/analyze_ml.py}; model and
+evaluation implementations are in \path{src/flight_delay/}, and results are in \path{results/ml/}.
+
+The travel-day weather checklist is a proxy for current practice. Our data do not include
+timestamped airline alerts or operational status updates, so we cannot compare directly with the
+information in an airline's application two hours before departure.
+
+\subsection{Task metrics}
+The task metrics measure what the traveler experiences. \Cref{tab:task-metrics} specifies their
+unit, population, metric, and capacity or cost constraint.
+
+\begin{table*}[t]
+  \caption{Task metrics and constraints.}
+  \label{tab:task-metrics}
+  \centering
+  \small
+  \begin{tabular}{@{}P{0.08\textwidth}P{0.10\textwidth}P{0.27\textwidth}P{0.21\textwidth}P{0.24\textwidth}@{}}
+    \toprule
+    \rowcolor[HTML]{FFFFFF}
+    Decision & Unit & Population & Task metric & Constraint \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    Booking & A choice set (one trip) & All 2025 choice sets: nonstop flights with the same origin,
+    destination, date, and departure period (morning/afternoon/evening), at least 2 options; 1.5M
+    sets & Disruption rate of the recommended flight (lower is better) & $k=1$ recommendation per set \\
+    \rowcolor[HTML]{FFFFFF}
+    Travel day & A flight (one ticket holder's trip) & All 2025 flights touching one of the 30 hubs,
+    with a known outcome; 6.5M & \textbf{Recall}: share of disrupted flights that were warned (higher is better) &
+    Warn when risk is at or above a threshold fixed \emph{before} the quarter, set so 5\% of non-disrupted
+    flights in the same quarter one year earlier would be warned \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+For the travel day we also report the realized false-alarm rate, precision, share of flights warned,
+and number of days on which more than 20\% of flights are warned. We report 95\% intervals from 2,000
+bootstrap resamples of whole days because disruptions cluster on storm and outage days. Paired
+differences against a reference baseline use the same resampled days.
+
+\subsection{Model metrics and constraints}
+We choose models using the 2024 folds.
+\begin{itemize}
+  \item \textbf{Booking:} the task metric itself. The capacity of one pick per choice set applies
+  directly to the ranking, and the metric depends only on the order of scores within each set.
+  \item \textbf{Travel day:} \textbf{recall at a 5\% false-alarm rate with the threshold set within
+  the evaluated quarter} (one point on the ROC curve). Here the threshold is computed from the
+  quarter's own outcomes, so exactly 5\% of its normal flights are warned. That uses hindsight and
+  could not be deployed, but it removes threshold drift and measures only how well the model ranks
+  flights. The task metric cannot separate the two: with a pre-set threshold, a model whose scores
+  happen to rise in a stormy quarter warns more flights and gets both more recall and more false
+  alarms. Choosing on the task metric would reward that drift, not better ranking.
+  \item \textbf{Secondary:} Brier score of $P(\text{disrupted})$, because users see the
+  probability. Calibration by predicted-risk decile is used as a diagnostic rather than a model-selection metric.
+\end{itemize}
+
+\subsection{Validation setting and connection to deployment}
+\label{sec:validation}
+Each rolling-origin quarter is predicted by a model trained on outcomes published before it starts,
+and the warning threshold comes from data published before it starts. We planned to set the
+threshold on the last 91 labeled days. The 2024 selection folds showed that this window always
+comes from a different season (\cref{sec:selection}), so before testing we switched to the same
+calendar quarter one year earlier, chosen by a rule written into the code before 2025 was scored. This matches deployment: the service would retrain every
+quarter on newly published BTS data and could set its threshold only from past data. Selection used
+the four 2024 folds; the four 2025 folds are the test.
+
+At booking, the model and task metrics are identical. On the travel day, at a fixed false-alarm
+rate, recall depends only on how well the scores rank disrupted above normal flights, so a better
+ranking gives more recall. This connection holds only if the pre-set threshold lands near 5\%
+false alarms in the new quarter. It breaks if the score distribution shifts between the threshold
+window and the quarter: a season change (which is why the last-91-days window failed), a
+year-to-year change in the same season due to weather or airline staffing, a schedule change, or a
+model sensitive to drifting features such as long-window history after a disruption-heavy year.
+A model can then rank better but warn too often or too rarely. We therefore report the realized
+false-alarm rate for every quarter and show both metrics side by side in \cref{sec:results}. A
+method that gains task recall only by warning more shows up as a higher false-alarm rate.
+
+\subsection{Deployment targets}
+The booking and probability targets are the ones the baselines report set before any model was
+built. The travel-day targets replace that report's precision target, because the metric changed;
+we set them after the 2024 tuning runs and before any 2025 result was computed.
+\begin{itemize}
+  \item \textbf{Travel day:} pooled 2025 recall of at least 25\% at a 5\% false-alarm rate (model
+  metric), and at least 5 percentage points (pp) above the best baseline, with the paired interval
+  excluding zero. At a 10\% base rate, 25\% recall at 5\% false alarms means that about 36\% of
+  warnings come true, above the 30\% precision the baselines report required. With the pre-set
+  threshold, the realized false-alarm rate must stay between 3\% and 7\% in every quarter.
+  \item \textbf{Booking:} picked-flight disruption at least 1.0 pp below the best baseline, with the
+  paired interval excluding zero: one fewer disrupted trip per 100 bookings.
+  \item \textbf{Probabilities:} disruption Brier score below the logistic-regression baseline in
+  each horizon.
+\end{itemize}
+
+We use a 5\% false-alarm constraint to represent one false warning per 20 normal trips. A future
+user study would be needed to confirm whether travelers find this trade-off acceptable.
+
+\section{Modeling Methodology}
+\label{sec:methodology}
+
+\subsection{Raw data to flight table}
+The data pipeline is unchanged from the baselines and documented in \path{docs/data_guide.md}. It
+uses BTS on-time performance records for every domestic flight touching one of 30 large U.S. hubs,
+from 2016 through June 2026, joined to NOAA hourly surface observations at both airports. Each row is
+one scheduled flight keyed by a hashed \path{flight_id}. Outcome labels are kept in a separate table
+and joined only for training and scoring.
+
+\subsection{What is computed when}
+Every input in \cref{tab:features} is computed as of the prediction time from information that
+exists then.
+
+\begin{table*}[t]
+  \caption{Features available at each prediction horizon. Here $d$ is the flight date.}
+  \label{tab:features}
+  \centering
+  \scriptsize
+  \begin{tabular}{@{}P{0.24\textwidth}P{0.24\textwidth}P{0.24\textwidth}P{0.20\textwidth}@{}}
+    \toprule
+    \rowcolor[HTML]{FFFFFF}
+    Input group & Booking (30 days before) & Travel day (2 h before) & Why it helps \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    Schedule: carrier, origin, destination, departure/arrival time, distance, block time, month,
+    weekday, day of month, and hub flags & Published schedule & Same & Time of day and route
+    structure are the strongest single signals \\
+    \rowcolor[HTML]{FFFFFF}
+    30-day history: cancel/15--59 min/60+ min rates and counts for flight number, route, airline,
+    and all flights & Window ends 90 days before booking & Ends 90 days before flight & Recent
+    reliability of this flight and route \\
+    \rowcolor[HTML]{EFEFEF}
+    \textbf{New:} 365-day disruption and cancellation rates and counts for flight number, route,
+    airline, origin, destination, airline$\times$origin, origin$\times$hour, and
+    destination$\times$hour & $d-485,\ldots,d-121$ & $d-455,\ldots,d-91$ & A 30-day window is
+    noisy; a year adds stable airport/hour reliability \\
+    \rowcolor[HTML]{FFFFFF}
+    \textbf{New:} same-season-last-year disruption rate and count for flight, route, origin, and
+    destination & $d-380,\ldots,d-350$ & Same & Seasonal risk such as winter storms and summer
+    thunderstorms \\
+    \rowcolor[HTML]{EFEFEF}
+    \textbf{New:} schedule congestion: hourly/daily departures at origin, destination arrivals,
+    route frequency, position in day, airline's origin flights, and minutes since first departure
+    & Published schedule & Same & Crowded banks and late rotations accumulate delay \\
+    \rowcolor[HTML]{FFFFFF}
+    \textbf{New:} signed days to nearest major U.S. holiday ($\pm15$) & Calendar & Same & Holiday peaks \\
+    \rowcolor[HTML]{EFEFEF}
+    Weather at origin/destination: temperature, dew point, humidity, wind, gusts, visibility,
+    ceiling, pressure, precipitation, condition flags, observation age, and checklist count & ---
+    & Latest observation made at least 15 min before the cutoff (allows for reporting delay) & Current conditions drive same-day disruption \\
+    \rowcolor[HTML]{FFFFFF}
+    \textbf{New:} network weather: number of the 30 hubs reporting an adverse condition in the clock
+    hour before this flight's cutoff, and the largest such count over the 3 h before it & --- &
+    Observations from earlier clock hours only & Storms at other hubs propagate through rotations \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+This gives \textbf{85 model inputs at booking and 132 on the travel day} (43 and 88 without the new
+features). We exclude \path{year}, which would extrapolate a trend; the high-cardinality flight
+number itself, whose history enters through flight-level rates; and anything known only after
+departure, including tail number, actual times, and inbound-aircraft delay.
+
+The BTS records provide scheduled fields from the final operational record rather than archived
+snapshots of the schedule exactly 30 days before departure. We treat those fields as the published
+schedule available at booking, but cannot verify schedule changes made between the booking cutoff
+and the final record. This is a limitation of the retrospective booking evaluation and a possible
+source of optimistic performance. A production evaluation should use timestamped schedule snapshots.
+
+\subsection{Leakage prevention}
+\begin{enumerate}
+  \item Every history window ends at or before the last date whose outcome would be published at
+  prediction time under the 90-day BTS lag; a direct SQL recount exactly matched every sampled
+  window and level.
+  \item Congestion counts use only schedules, never outcomes.
+  \item Network weather counts only observations from the clock hours before the flight's own
+  cutoff.
+  \item Each fold's model is trained only on flights before the fold's label cutoff. The last 91
+  labeled days before the quarter (the \emph{calibration window}) are held out of training and used
+  for early stopping. The warning threshold uses the same quarter one year earlier, which lies
+  inside the training window. Training uses only a hashed sample of the flights in that window
+  (\cref{sec:rows}), so the threshold is computed on the remaining flights, which the model never saw.
+  \item Imputation, clipping, categories, and one-hot levels are fit on training rows only.
+  \item Model and hyperparameter choices used only the 2024 folds; 2025 and 2026 were scored once,
+  after the model was frozen.
+\end{enumerate}
+
+\subsection{Missing values, outliers, and training rows}
+\label{sec:rows}
+Missing history is common and informative: 54--65\% of flights, depending on the season, lack
+365-day flight-level history (a new flight number has no record), and about 1\% lack route
+history. LightGBM handles missing values natively. Logistic regression, random forest, and the MLP
+use median imputation plus missing indicators. Weather readings flagged by NOAA as suspect or
+erroneous are set to missing. Some weather gaps carry meaning: gusts are reported only when they
+occur (missing 83\% of the time), and ceiling is missing (38\%) when the sky has no ceiling, which a
+separate flag records.
+
+Tree models are less sensitive than linear and neural models to monotone transforms and extreme
+values, so their numeric inputs are not clipped. Linear and neural inputs are clipped to their
+training 0.1--99.9th percentiles and standardized. Each fold uses a deterministic
+hashed sample of 2M flights from its training window, about 6\% of the final model's five-year
+window. The logistic-regression, random-forest, and MLP candidates use 0.5M rows because they are
+slower; the logistic-regression baseline uses 1M. A completed flight with no recorded arrival delay
+has an unknown outcome: it is left out of training and of recall and false-alarm counts, but still
+receives a prediction. All models predict $P(\text{disrupted})$ directly.
+
+\section{Models and Hyperparameters}
+\label{sec:models}
+Every family in \cref{tab:model-families} was run on both horizons with the same feature definitions,
+eligible population, and fold boundaries. For computational feasibility, LightGBM uses 2M training
+rows per fold, while logistic regression, random forest, and the MLP use 0.5M. The comparison
+therefore reflects the performance of each method under our compute budget. Stage 1 trains each
+configuration once using the 2024 Q1 fold's training window and scores it
+on a hashed 30\% of routes over 2024 (about 2M flights). Stage 2 retrains the best candidates on all
+four 2024 folds.
+
+\begin{table*}[t]
+  \caption{Model families and Stage-1 hyperparameter searches. The final column reports travel-day
+  recall at 5\% false alarms / booking picked-flight disruption rate.}
+  \label{tab:model-families}
+  \centering
+  \scriptsize
+  \begin{tabular}{@{}P{0.16\textwidth}P{0.48\textwidth}P{0.10\textwidth}P{0.17\textwidth}@{}}
+    \toprule
+    \rowcolor[HTML]{FFFFFF}
+    Family & Tuned hyperparameters and ranges & Runs per horizon & Best Stage-1 score \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    \textbf{LightGBM} & Random search: learning rate 0.03--0.15 (log); leaves 15--511 (log); minimum
+    rows/leaf 20--5,000 (log); feature fraction 0.4--1.0; bagging fraction 0.5--1.0; L2
+    $10^{-3}$--30 (log); categorical smoothing 1--100; \textbf{window 1, 2, 3, or 5 years} & 20
+    random + 1 default & 25.3\% / 7.67\% (trial 08) \\
+    \rowcolor[HTML]{FFFFFF}
+    LightGBM, history-only ablation & Defaults; released schedule and 30-day history only & 1 &
+    22.2\% / 7.94\% \\
+    \rowcolor[HTML]{EFEFEF}
+    Logistic regression & $C\in\{0.01,0.1,1,10\}$ & 4 & 20.6\% / 7.78\% ($C=0.01$) \\
+    \rowcolor[HTML]{FFFFFF}
+    Random forest & Min. rows/leaf $\in\{50,500\}$ $\times$ features/split
+    $\in\{10\%,30\%\}$ & 4 & 21.6\% / 8.00\% \\
+    \rowcolor[HTML]{EFEFEF}
+    Neural network (MLP) & Three configurations: $(64)$ with $\alpha=10^{-4}$;
+    $(128,64)$ with $\alpha=10^{-4}$; and $(256,128)$ with $\alpha=10^{-3}$ & 3 &
+    22.8\% / 7.82\% \\
+    \rowcolor[HTML]{FFFFFF}
+    \emph{Baselines} & --- & --- & Logistic 16.1\% / 8.17\%; checklist 11.1\%; earliest 8.12\%;
+    on-time \% 4.5\% / 8.34\% \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+In total, \textbf{33 configurations per horizon} were trained in Stage 1 (66 overall), plus the
+re-run baselines. With 20 random trials, the chance that at least one lands in the best 5\% of the
+search space is $1-0.95^{20}=64\%$. The other families use a small grid over the one or two settings
+that matter most. The same two configurations, trials 08 and 03, were the two best in both
+horizons. The three best travel-day trials
+all used the longest window (five years) and learning rate at most 0.05. The other two five-year
+trials used learning rates near 0.13 and stopped after 43--69 trees. Window length mattered more
+than any tree setting; longer windows are a next step.
+
+\subsection{Defaults and fixed settings}
+LightGBM uses a binary objective, \path{bagging_freq=1}, \path{max_cat_to_onehot=4}, seed 718, and at
+most 3,000 trees, with early stopping after 100 rounds on the calibration window's log loss
+(\cref{sec:methodology}). Thus
+the number of trees is selected per fold rather than tuned. The default-parameter LightGBM run uses
+learning rate 0.05, 63 leaves, minimum 200 rows per leaf, feature and bagging fractions 0.8, L2
+penalty 1.0, and categorical smoothing 10.
+
+Logistic regression uses the scikit-learn defaults of L2 penalty and the LBFGS solver, with
+\path{max_iter=1000}; only $C$ is tuned. Random forest uses the default Gini criterion, bootstrap
+sampling, unlimited depth, and no class weights; it uses 150 trees, fixed for compute, while minimum
+leaf size and features per split are tuned. The MLP uses the default ReLU activation and Adam
+optimizer, learning rate $10^{-3}$, batch size 4,096, at most 30 epochs, and early stopping after
+four non-improving epochs on scikit-learn's 10\% internal validation split. These defaults were
+retained to concentrate the compute budget on the parameters expected to have the largest effect.
+
+The training sample is fixed at 2M rows for LightGBM and 0.5M for the slower families. Within
+LightGBM, training-window length is tuned while row count is held fixed, so longer windows are
+sparser samples of more seasons.
+
+\subsection{Families considered but not run}
+\begin{itemize}
+  \item \textbf{XGBoost/CatBoost:} the same family as LightGBM; after 20 tuned LightGBM trials, a
+  second implementation would mostly measure implementation noise.
+  \item \textbf{Tabular foundation models} (TabPFN and similar): designed for roughly $10^4$
+  training rows and a few hundred features. Our folds contain 2M rows and the signal is in rare
+  (10\%) events spread over airports and seasons, so a $10^4$-row context would discard most of it.
+  \item \textbf{LLMs} (few-shot or fine-tuned): dropped in response to feedback because travelers
+  would not use one; the zero-shot version did not beat simple rules.
+  \item \textbf{Sequence or graph models} of rotations or the airport network: the strongest known
+  same-day signal is inbound-aircraft delay, but tail numbers and real-time positions are unavailable
+  at prediction time. Network weather is our available-at-prediction-time substitute.
+\end{itemize}
+
+\section{Model Selection}
+\label{sec:selection}
+Selection has two stages, both using 2024 only.
+\begin{enumerate}
+  \item \textbf{Tuning:} 33 configurations per horizon are trained once and scored on the 2024
+  route sample using picked-flight disruption or recall at 5\% false alarms.
+  \item \textbf{Selection:} the three best LightGBM trials, LightGBM with default parameters, and the
+  best configuration of each other family (seven candidates per horizon) are \textbf{retrained four times}, once per quarterly fold, with all
+  baselines. Candidates are compared on the pooled model metric with day-bootstrap intervals. The
+  winner is frozen in \texttt{results/ml/final\_\{horizon\}.json} before 2025 is scored.
+\end{enumerate}
+
+We used 2024 for both screening and final model selection. The 2025 folds remained untouched until
+the model was frozen and provide the primary test results. We use 2026 H1 and the earlier back-tests
+only as temporal stability checks.
+
+\begin{table*}[t]
+  \caption{2024 model-selection results pooled over four quarterly folds.}
+  \label{tab:selection-results}
+  \centering
+  \small
+  \begin{tabular}{@{}P{0.36\textwidth}P{0.20\textwidth}P{0.21\textwidth}P{0.15\textwidth}@{}}
+    \toprule
+    \rowcolor[HTML]{FFFFFF}
+    Candidate & Travel recall at 5\% false alarms & Booking picked disruption & Brier (travel/booking) \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    \textbf{LightGBM trial 03 (selected)} & \textbf{25.0\%} [22.7, 27.4] & \textbf{7.74\%}
+    [7.12, 8.37] & 0.0745 / 0.0797 \\
+    \rowcolor[HTML]{FFFFFF}
+    LightGBM trial 08 & 24.8\% & 7.75\% & 0.0746 / 0.0804 \\
+    \rowcolor[HTML]{EFEFEF}
+    LightGBM trial 01 / 15 & 24.8\% & 7.80\% & 0.0747 / 0.0800 \\
+    \rowcolor[HTML]{FFFFFF}
+    LightGBM default & 23.6\% & 7.86\% & 0.0757 / 0.0806 \\
+    \rowcolor[HTML]{EFEFEF}
+    MLP & 22.1\% & 7.81\% & 0.0761 / 0.0795 \\
+    \rowcolor[HTML]{FFFFFF}
+    Random forest & 21.7\% & 7.77\% & 0.0769 / 0.0795 \\
+    \rowcolor[HTML]{EFEFEF}
+    Logistic regression, all features & 21.1\% & 7.84\% & 0.0768 / 0.0798 \\
+    \rowcolor[HTML]{FFFFFF}
+    \emph{C logistic baseline} & \emph{16.5\%} & \emph{8.23\%} & \emph{0.0785 / 0.0805} \\
+    \rowcolor[HTML]{EFEFEF}
+    \emph{Checklist / earliest flight} & \emph{11.5\%} & \emph{8.27\%} & --- \\
+    \rowcolor[HTML]{FFFFFF}
+    \emph{Published on-time percentage} & \emph{5.9\%} & \emph{8.44\%} & --- \\
+    \rowcolor[HTML]{EFEFEF}
+    \emph{Random pick (average over the options)} & --- & \emph{9.03\%} & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Trial 03---a five-year window, learning rate 0.030, 206 leaves, at least 608 rows per leaf, and 83\%
+of features per tree---won both horizons. Its margin over the next two trials is within noise
+(0.2 pp on the travel day; 0.01--0.06 pp at booking). LightGBM leads the other families by 2.9 pp travel-day recall over
+the MLP. On booking, all ML families are within 0.12 pp, and random forest and the MLP have slightly
+better Brier scores. Booking has little signal beyond what every model finds, so the model choice
+matters little there. We retain one reproducible model per horizon rather than an ensemble.
+
+\subsection{Selecting the warning-threshold window}
+With the threshold set on the most recent 91 labeled days (the planned rule), the selected model's
+2024 false-alarm rates were 2.4\%, 9.9\%, 13.6\%, and 1.5\% in Q1--Q4, far from 5\%. Because of
+the 90-day publication lag, that window always comes from a different season than the quarter it
+serves (for Q3 it is roughly January--March). This was a validation finding, so we were free to
+change the rule before testing. We compared three past-only windows for every method: the last 91
+labeled days, the same quarter one year earlier, and the last 365 labeled days. The latter two
+overlap the training window, so flights in the training sample are left out of them.
+The fixed \path{choose_threshold_rule} criterion selects the window whose realized false-alarm rate
+for the final model is closest to 5\% on average over the four 2024 quarters, and writes the choice
+to \path{results/ml/threshold_rule_travel_day.json} before 2025 scoring.
+
+The criterion selected \textbf{the same quarter one year earlier}. Mean absolute deviation from
+5\% was 1.5 pp, versus 2.6 pp for 365 days and 4.9 pp for 91 days. Its quarterly rates were 3.8\%,
+4.7\%, 5.4\%, and 9.1\%. The baselines' rates also became much steadier: for example, the published
+on-time percentage's quarterly false-alarm rate ranged 0.4--34\% under the 91-day rule and
+0.9--7.1\% under the chosen one. Q4 still fell outside the 3--7\% target band, so the target
+already failed once on validation data. We kept it unchanged and report it against 2025 in
+\cref{sec:results}.
+
+\section{Results and Comparison to Baselines}
+\label{sec:results}
+All results come from the four pooled \textbf{2025 quarterly test folds}. Brackets are 95\%
+day-bootstrap intervals; $\Delta$ is paired on the same resampled days. Source files are
+\path{results/ml/test_*_pooled_2025.csv}, \path{test_*_folds.csv}, and \path{subgroups_*.csv}.
+
+\subsection{Travel-day warning performance}
+The 2025 travel-day population contains 6.5M flights, 10.0\% disrupted.
+
+\begin{table*}[t]
+  \caption{Travel-day results on pooled 2025 test folds.}
+  \label{tab:travel-results}
+  \centering
+  \scriptsize
+  \begin{tabular}{@{}P{0.20\textwidth}P{0.15\textwidth}P{0.10\textwidth}P{0.08\textwidth}P{0.15\textwidth}P{0.09\textwidth}P{0.07\textwidth}@{}}
+    \toprule
+    \rowcolor[HTML]{FFFFFF}
+    Method & Pre-set recall (task) & False-alarm rate (pooled) & Precision & Recall at 5\% FPR (model) & Days
+    (of 365) $>$20\% warned & Brier \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    \textbf{ML: LightGBM} & \textbf{25.6\%} [23.2, 27.9] & 5.0\% & \textbf{36.2\%} &
+    \textbf{26.3\%} [24.0, 28.5] & 20 & \textbf{0.0817} \\
+    \rowcolor[HTML]{FFFFFF}
+    C Logistic baseline & 19.6\% [17.7, 21.3] & 5.5\% & 28.4\% & 18.5\% [16.9, 20.2] & 17 & 0.0860 \\
+    \rowcolor[HTML]{EFEFEF}
+    A4 Checklist + history ties & 12.7\% [11.5, 14.0] & 4.7\% & 23.0\% & 13.3\% [12.0, 14.5] & 3 & --- \\
+    \rowcolor[HTML]{FFFFFF}
+    A4b Checklist only & 11.5\% [10.3, 12.7] & 4.7\% & 21.3\% & 12.0\% [10.8, 13.3] & 3 & --- \\
+    \rowcolor[HTML]{EFEFEF}
+    A2 Disruption frequency & 7.5\% [6.7, 8.4] & 5.4\% & 13.4\% & 7.1\% [6.4, 7.9] & 3 & 0.0915 \\
+    \rowcolor[HTML]{FFFFFF}
+    A1 Published on-time \% & 5.9\% [5.2, 6.6] & 4.3\% & 13.3\% & 7.0\% [6.3, 7.7] & 2 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Relative to logistic regression, LightGBM improves the task metric by \textbf{+6.0 pp} [4.3, 7.8]
+and model metric by \textbf{+7.8 pp} [6.0, 9.6]. Against the weather checklist the gains are
+12.8 pp and 13.0 pp. It leads logistic regression in every 2025 quarter (task-metric differences
+of +5.8, +4.9, +3.5, and +10.3 pp, all intervals above zero). On the model metric it also leads in
+2026 H1 (27.6\% vs. 20.1\%) and in all eight 2022--2023 back-test quarters (23.3\% vs. 16.8\%
+pooled). Under the
+old top-5\%-per-day metric, it reaches 32.2\% precision versus 25.4\% for logistic regression and
+19.7\% for the checklist, clearing the previous 30\% target.
+
+The recall target is \textbf{met} (26.3\%); the 5 pp improvement target is \textbf{met}
+(+7.8 [6.0, 9.6]); and the Brier target is \textbf{met} (0.0817 vs. 0.0860). The quarterly 3--7\%
+false-alarm target is \textbf{not met}. Rates were 4.8\%, 4.4\%, \textbf{2.9\%}, and \textbf{8.0\%};
+December 2025 alone reached 18.9\%. On its worst day in Q4 2025, the model warned 70\% of that
+day's flights.
+
+\subsection{Booking recommendation performance}
+The booking test contains 1.5M choice sets.
+
+\begin{table}[t]
+  \caption{Booking results on pooled 2025 test folds.}
+  \label{tab:booking-results}
+  \centering
+  \scriptsize
+  \begin{tabular}{@{}P{0.29\columnwidth}P{0.24\columnwidth}P{0.23\columnwidth}r@{}}
+    \toprule
+    \rowcolor[HTML]{FFFFFF}
+    Method & Picked disruption & $\Delta$ vs. A1 & Brier \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    \emph{Random pick (average over the options)} & \emph{10.09\%} & & \\
+    \rowcolor[HTML]{FFFFFF}
+    A1 Published on-time \% & 9.33\% [8.74, 9.95] & --- & --- \\
+    \rowcolor[HTML]{EFEFEF}
+    A2 Disruption frequency & 9.37\% [8.77, 9.98] & +0.04 [0.01, 0.06] & 0.0909 \\
+    \rowcolor[HTML]{FFFFFF}
+    A3 Earliest departure & 9.15\% [8.58, 9.73] & $-$0.19 [$-$0.24, $-$0.14] & --- \\
+    \rowcolor[HTML]{EFEFEF}
+    C Logistic baseline & 9.14\% [8.57, 9.73] & $-$0.20 [$-$0.24, $-$0.15] & 0.0884 \\
+    \rowcolor[HTML]{FFFFFF}
+    \textbf{ML: LightGBM} & \textbf{8.64\%} [8.06, 9.23] & \textbf{$-$0.69}
+    [$-$0.75, $-$0.64] & \textbf{0.0876} \\
+    \rowcolor[HTML]{EFEFEF}
+    \emph{Oracle} & \emph{2.46\%} & & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Relative to logistic regression, ML lowers disruption by \textbf{0.50 pp} [0.45, 0.56], one fewer
+disrupted trip per 200 bookings, and closes 19\% of the random-to-oracle gap (baselines close
+9--12\%). It leads every baseline in every 2025 quarter, in 2026 H1 (8.77\% vs. 9.40\%), and in
+2022--2023 (8.03\% vs. 8.45\%). The 1.0 pp deployment target is \textbf{not met}; the gain is
+consistent across periods but half the size set as worthwhile for a new product.
+
+\subsection{Deployment implications}
+\begin{itemize}
+  \item \textbf{Travel day: promising, but the threshold needs to be more stable.} ML catches about
+  one disrupted trip in four (26\%) at one false alarm per 20 normal trips, 8 pp (42\%) more than the
+  best baseline and twice the weather checklist, and 36\% of warnings come true. However, a threshold
+  set from last year's same quarter missed the 5\% false-alarm target by up to 3 pp per quarter, and
+  by 14 pp in December 2025 (18.9\%). A pilot would need a monitored threshold, for example re-set
+  monthly as outcomes are published or capped by the share of flights warned per day, before
+  travelers can trust ``one false alarm in 20''.
+  \item \textbf{Booking: the improvement is too small for a separate product.} ML is consistently
+  better than the on-time percentage travelers use today ($-$0.69 pp, or 7\% fewer disrupted
+  bookings), but a half-point gain is hard to notice. We would use the model as a tie-breaker alongside
+  simple advice such as preferring earlier flights and more reliable airlines.
+  \item \textbf{Probabilities.} Brier improves on both horizons, but the model under-predicts. In
+  2025, in every tenth of flights sorted by predicted risk, the observed disruption rate was higher
+  than the average prediction, by 5--16\% of the prediction on the travel day and 16--32\% at
+  booking. Logistic regression also under-predicts (3--29\%), so 2025 was likely worse than the
+  training years; the five-year window's low-disruption 2020--2021 period may contribute. Ranking is
+  unaffected, but probabilities shown to users need recalibration on recent data.
+\end{itemize}
+
+These offline metrics do not directly measure traveler outcomes. A prospective pilot would be
+needed to test whether travelers act on the recommendations and whether those actions reduce missed
+connections or other disruption costs.
+
+\subsection{Subgroup analysis and failure modes}
+\begin{itemize}
+  \item \textbf{Time.} At the model metric, ML beats logistic regression in every quarter. With the
+  pre-set threshold, August 2025 recall is 4.8 pp lower than logistic regression [$-$7.7, $-$1.7],
+  and September ML recall is only 5.2\%. In these calm months ML's false-alarm rates were 2.2\% and
+  0.4\%, showing that last year's threshold was too high. December has the opposite failure at 18.9\% false alarms.
+  The weakness is monthly threshold drift that the quarterly rule cannot follow.
+  \item \textbf{Geography and airline.} Recall is lower at Delta hubs (ATL/DTW $-$3.4 pp,
+  MSP/SLC $-$4.6 pp, SEA $-$1.8 pp), for Delta flights ($-$3.2 pp [$-$5.7, $-$0.8]), and at PHX
+  ($-$1.2 pp), alongside 2--5 pp lower false-alarm rates. The model has learned that these operations
+  are reliable and warns less. That points to a more cautious operating point rather than worse
+  ranking, though we did not measure ranking per hub. Either way, travelers at these hubs have fewer
+  disruptions flagged.
+  \item \textbf{Weather.} With at least two adverse conditions, the checklist warns nearly everyone
+  (99\% recall and 99\% false alarms). ML's recall there is lower (72\%), with a third of the false
+  alarms (33\%). On morning flights, ML recall is 12.4\%, 2.8 pp below the checklist's 15.2\%, with
+  4 pp fewer false alarms (1.8\% vs. 5.8\%).
+  \item \textbf{Small airports.} Flights between a hub and a small airport gain less from ML
+  (+5.1 pp vs. logistic regression) than hub-to-hub flights (+7.4 pp). ML recall is therefore
+  2.2 pp lower for small-airport flights (24.7\% vs. 26.9\%), a gap logistic regression does not
+  have (19.6\% vs. 19.5\%). The model slightly widens the small-community gap we committed to
+  monitoring; its false-alarm rate there is also lower (4.7\% vs. 5.5\%).
+  \item \textbf{Where ML gains most.} Evening flights (+8.2 pp vs. logistic regression), flights
+  with thin flight-number history (+8.1 pp, vs. +1.8 pp for at least 20 past operations), New York
+  airports, FLL/MCO, JetBlue, and regional carriers.
+\end{itemize}
+
+For booking (\path{results/ml/subgroups_booking.csv}), ML is better than every baseline in every
+quarter, departure period, set size, and endpoint type, with every interval below zero. It is not
+significantly better than logistic regression or earliest departure at LGA, JFK, EWR, BOS, FLL,
+TPA, or MDW (point differences $-$0.25 to +0.22 pp, intervals include zero), possibly because
+congestion at these airports affects every option similarly. Gains are smallest when all options
+use one airline ($-$0.08 pp vs. logistic regression; $-$0.06 pp vs. earliest departure, with an
+interval that just reaches zero) and when every option has at least 20 past operations ($-$0.11 pp, interval includes zero), and largest for evening sets
+($-$1.26 pp), sets with at least four options ($-$0.81 pp), and sets spanning several airlines
+($-$0.74 pp). The model mainly helps choose among airlines and later departures.
+
+Because we examined many subgroups, we treat these comparisons as exploratory rather than confirmed
+differences between airports or airlines.
+
+\subsection{Limitations and next steps}
+\begin{enumerate}
+  \item Stabilize the travel-day threshold: re-set it monthly as outcomes are published, add a cap on
+  the daily warning share, and test both on the 2024 folds before scoring 2025 again.
+  \item Recalibrate the displayed probabilities on the most recent labeled year (for example,
+  isotonic regression on the calibration window), and test training windows longer than five years
+  or with 2020--2021 down-weighted.
+  \item For booking, add airline-level operational features (recent cancellations by airline and
+  hub) and test whether a ranking objective within choice sets (LambdaRank) helps more than a
+  better $P(\text{disrupted})$.
+  \item Use timestamped schedule snapshots and airline-status data to verify what was available at
+  each prediction cutoff and to compare directly with airline applications.
+  \item Track the small-airport recall gap, and evaluate coverage beyond the current 30-hub scope
+  before applying the model to entirely unseen airports.
+\end{enumerate}
+
+\end{document}
