@@ -2,8 +2,9 @@
 
     python scripts/pilot_analyze.py [folder]   # default results/ml_v2/pilot; reads answers.csv there
 
-answers.csv: participant, set, choice (A-D), reason (optional), one row per participant and set
-(start from answers_template.csv). Optional post.csv: participant, looked_up (yes/no), minutes, trust.
+answers.csv: participant, set, choice (A-D), reason (optional), one row per participant and set;
+assignment.csv: participant, arm; post.csv (optional): participant, looked_up, knew, minutes, trust. All three
+are written by scripts/pilot_collect.py from the web app's responses.
 Prints per-participant and per-arm results and writes results.json. The p-value is the exact
 two-sided randomization test over every 2:2 assignment of the four participants.
 """
@@ -33,10 +34,10 @@ def reference(sets, outcomes):
 
 def main():
     sets, outcomes = pd.read_csv(PILOT / "sets.csv"), pd.read_csv(PILOT / "outcomes.csv")
-    arms = pd.read_csv(PILOT / "assignment.csv").set_index("participant").arm
     out = {"reference": reference(sets, outcomes)}
     path = PILOT / "answers.csv"
     if path.exists():
+        arms = pd.read_csv(PILOT / "assignment.csv").set_index("participant").arm
         a = pd.read_csv(path, dtype={"choice": str})
         a["choice"] = a.choice.str.strip().str.upper()
         a = a.merge(sets[["set", "option", "ml_label"]], left_on=["set", "choice"], right_on=["set", "option"],
@@ -48,7 +49,7 @@ def main():
                                            regret=("regret_minutes", "mean"), took_label=("ml_label", "mean"))
         out.update({"answered_choices": int(a.regret_minutes.notna().sum()), "unmatched_answers": int(missing),
                     "participants": per.reset_index().to_dict("records")})
-        if set(per.index) == set(arms.index):
+        if set(per.index) == set(arms.index) and set(arms) == {"ml", "control"}:
             means = per.groupby("arm").regret.mean()
             diff = means["ml"] - means["control"]
             n_ml = int((arms == "ml").sum())
