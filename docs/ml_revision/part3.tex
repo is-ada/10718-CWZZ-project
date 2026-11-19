@@ -1,5 +1,5 @@
-% Part 3: pilot. Materials: scripts/pilot_build.py -> results/ml_v2/pilot/; web form: scripts/pilot_site.py;
-% answer codes: scripts/pilot_collect.py; analysis: scripts/pilot_analyze.py. Red \XX{} fields are filled from
+% Part 3: pilot. Materials: scripts/pilot_build.py -> results/ml_v2/pilot/; web app (Google Apps Script):
+% scripts/pilot_webapp.py; responses: scripts/pilot_collect.py; analysis: scripts/pilot_analyze.py. Red \XX{} fields are filled from
 % results.json after the participants answer.
 The pilot is the smallest version of the Part~2 design that runs end to end: four participants, six
 choice sets, and flights that have already operated, so regret can be scored as soon as the
@@ -17,12 +17,13 @@ participants answer. \Cref{tab:pilot} lists every component of the design and ho
     \midrule
     \rowcolor[HTML]{EFEFEF}
     Choice sets & 4,100, flights 28--34 days ahead & 6, one per departure date, drawn at random from
-      June 22--28, 2026 (the last week of our data) \\
+      June 22--28, 2026 (the last week of our data), every flight with its own on-time record \\
     Participants & 6,300 per arm, online panel & 4 \\
     \rowcolor[HTML]{EFEFEF}
-    Assignment & Seeded permutation, blocks of 4 & The same: one block, 2 per arm \\
-    Arms & Control list vs.\ list with the model's label & The same; two versions of a web page that
-      differ only in the label \\
+    Assignment & Seeded permutation, blocks of 4 & The same, done by the web app when each person
+      starts \\
+    Arms & Control list vs.\ list with the model's label & The same; the server sends each person only
+      their version \\
     \rowcolor[HTML]{EFEFEF}
     Choices & 20 per participant, with fares & 6 per participant, fares said to be equal \\
     Primary outcome & Minutes regret from BTS & The same \\
@@ -36,21 +37,23 @@ participants answer. \Cref{tab:pilot} lists every component of the design and ho
 \textbf{Procedure.} (1)~A script refits the 2026\,Q2 booking model (binary LightGBM trial~08) exactly
 as in Part~1, from data published 120 days before the quarter, so its label is the one deployment
 would have shown 30 days ahead. It draws six choice sets with a fixed seed: same route, date and
-departure period, two to four nonstop options, outcomes known. (2)~It assigns the four participants
-2:2 with a seeded permutation. (3)~Each participant opens a personal link to a static web page with
-airline, flight number, times and the published on-time percentage, plus the label in the ML arm, and
-picks a flight in each set. The page times each set and ends with an answer code that the participant
-sends back. (4)~A script reads the codes, scores every choice's regret from BTS and runs the analysis.
-(5)~We record how long each step took.
+departure period, two to four nonstop options, outcomes known, and every option with its own on-time
+record (20+ flights under that number and route in the 30-day window published 120 days ahead). Only
+25--30\% of flights have one, as airlines renumber flights between schedules; otherwise the percentage
+falls back to the route average, the same for every option. (2)~A free Google Apps Script web app on a
+Google Sheet serves one link; pressing Start assigns the next arm of a concealed list of random blocks
+of four. (3)~The page shows airline, flight number, times and on-time percentage, plus the label in the
+ML arm; choices and time per set are saved to the Sheet. (4)~A script reads the Sheet, scores regret
+from BTS and runs the analysis. (5)~We record how long each step took.
 
 \textbf{Deviations and why.} The flights are from June 2026, not 30 days ahead, so regret can be scored
 within the deadline. Participants could in principle look up what happened. The form asks them not to
 and asks afterwards whether they did. Fares are not available for past flights, so the form says fares
 are equal. This removes the main reason not to follow the label, so uptake is an upper bound. The
-form names the operating airline (e.g.\ PSA, not American Eagle), as BTS does. Each page contains
-only what its participant sees: control pages carry no label or model score, and no page contains
-outcomes. Anyone with access to our repository could still open both versions, so the last question
-also asks whether participants looked at the project's files.
+form names the operating airline (e.g.\ SkyWest, not Delta Connection), as BTS does. Each person
+receives only their version (no label code or score for control, no outcomes for anyone), but our
+repository holds both, so the last question asks whether they looked at it. Requiring an on-time
+record favors airlines that keep flight numbers: five of the six sets are Delta.
 
 \textbf{What the pilot can show.} With two participants per arm and six sets, the smallest detectable
 regret effect is 61 minutes per choice, and uptake is detectable only if almost everyone follows the
@@ -58,12 +61,11 @@ label ($c\ge0.96$). The smallest possible two-sided exact $p$-value is $1/3$. Th
 that every component runs, measures its cost to plan the full scale, and gives a first look at uptake.
 It is not evidence about the effect.
 
-\textbf{Results.} The six sets have 14 options. In five of them, the published on-time percentage was
-the same for every option: the flight numbers had almost no operations in its lagged 30-day window,
-so it fell back to the route or airline rate. In those sets, today's information cannot tell the flights apart. Taking the labeled flight
-in every set would have cost 5.3 minutes of regret per set, against 7.5 for the best on-time percentage
-(here also the earliest flight) and 25.3 for a random option. Five of the six sets had at least one
-option with positive regret.
+\textbf{Results.} The six sets have 13 options with on-time records of 80--97\%, differing within four
+sets. Only one set had positive regret (Las Vegas--Detroit: the two later flights arrived 28 and 11
+minutes late), so always taking the label or the best on-time percentage costs no regret, against 2.2
+minutes per set at random. Regret can separate the arms only through that set; uptake is the
+informative outcome.
 \begin{itemize}
   \item Participants: \XX{n} of 4 completed, \XX{minutes} per form; looked anything up: \XX{n};
   knew the project: \XX{n}.
