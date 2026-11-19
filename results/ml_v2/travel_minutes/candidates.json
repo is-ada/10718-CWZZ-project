@@ -1,0 +1,267 @@
+{
+  "objective": "rmse_minutes",
+  "screen_mean": {
+    "lightgbm tweedie trial 04": 68.28823758414339,
+    "lightgbm tweedie default params": 68.50743756972412,
+    "lightgbm tweedie trial 03": 68.52123277232494,
+    "lightgbm tweedie trial 06": 68.52417458465021,
+    "lightgbm tweedie trial 05": 68.53366014459755,
+    "lightgbm tweedie trial 01": 68.58193582879852,
+    "lightgbm tweedie trial 02": 68.58287679789365,
+    "lightgbm tweedie trial 00": 68.66150430267024,
+    "lightgbm L2 reference": 69.39485335864126,
+    "lightgbm Huber reference": 69.73909157128733,
+    "linear regression, all features": 70.1571504536931,
+    "lightgbm L1 reference": 71.59974589062558,
+    "linear median regression, all features": 71.84239799335148,
+    "lightgbm tweedie trial 07": 75.88156710781467
+  },
+  "candidates": {
+    "lightgbm tweedie trial 04": {
+      "family": "lightgbm",
+      "train_years": 5.0,
+      "params": {
+        "learning_rate": 0.12275514572230099,
+        "num_leaves": 164,
+        "min_child_samples": 2148,
+        "feature_fraction": 0.946582352723856,
+        "bagging_fraction": 0.554912012751021,
+        "lambda_l2": 0.0013822619940116801,
+        "cat_smooth": 54.50065837130954,
+        "objective": "tweedie",
+        "metric": "tweedie",
+        "tweedie_variance_power": 1.3321811015623972,
+        "deterministic": true,
+        "force_col_wise": true
+      },
+      "target": "minutes"
+    },
+    "lightgbm tweedie default params": {
+      "family": "lightgbm",
+      "train_years": 3.0,
+      "target": "minutes",
+      "params": {
+        "objective": "tweedie",
+        "metric": "tweedie",
+        "tweedie_variance_power": 1.5,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm tweedie trial 03": {
+      "family": "lightgbm",
+      "train_years": 2.0,
+      "params": {
+        "learning_rate": 0.06029294299823074,
+        "num_leaves": 497,
+        "min_child_samples": 68,
+        "feature_fraction": 0.6547004690845684,
+        "bagging_fraction": 0.7046159867882329,
+        "lambda_l2": 3.899438929582154,
+        "cat_smooth": 93.4198878033194,
+        "objective": "tweedie",
+        "metric": "tweedie",
+        "tweedie_variance_power": 1.1038522575594554,
+        "deterministic": true,
+        "force_col_wise": true
+      },
+      "target": "minutes"
+    },
+    "lightgbm L2 reference": {
+      "family": "lightgbm",
+      "train_years": 3.0,
+      "target": "minutes",
+      "params": {
+        "objective": "regression",
+        "metric": "l2",
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm Huber reference": {
+      "family": "lightgbm",
+      "train_years": 3.0,
+      "target": "minutes",
+      "params": {
+        "objective": "huber",
+        "alpha": 30.0,
+        "metric": "l1",
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "linear regression, all features": {
+      "family": "linear",
+      "target": "minutes",
+      "fit_rows": 500000,
+      "params": {
+        "features": "all",
+        "loss": "l2"
+      }
+    },
+    "lightgbm L1 reference": {
+      "family": "lightgbm",
+      "train_years": 3.0,
+      "target": "minutes",
+      "params": {
+        "objective": "regression_l1",
+        "metric": "l1",
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "linear median regression, all features": {
+      "family": "linear",
+      "target": "minutes",
+      "fit_rows": 500000,
+      "params": {
+        "features": "all",
+        "loss": "l1"
+      }
+    },
+    "lightgbm L1 trial 02": {
+      "family": "lightgbm",
+      "train_years": 5.0,
+      "params": {
+        "learning_rate": 0.11736919313434603,
+        "num_leaves": 475,
+        "min_child_samples": 1353,
+        "feature_fraction": 0.807884144903595,
+        "bagging_fraction": 0.7687725461427719,
+        "lambda_l2": 25.79247999090942,
+        "cat_smooth": 93.96055744204195,
+        "objective": "regression_l1",
+        "metric": "l1",
+        "deterministic": true,
+        "force_col_wise": true
+      },
+      "target": "minutes"
+    },
+    "lightgbm L1 trial 00": {
+      "family": "lightgbm",
+      "train_years": 5.0,
+      "params": {
+        "learning_rate": 0.03503773423526452,
+        "num_leaves": 58,
+        "min_child_samples": 60,
+        "feature_fraction": 0.6918877367218945,
+        "bagging_fraction": 0.8408192313441023,
+        "lambda_l2": 0.38650331026159795,
+        "cat_smooth": 31.63616008406097,
+        "objective": "regression_l1",
+        "metric": "l1",
+        "deterministic": true,
+        "force_col_wise": true
+      },
+      "target": "minutes"
+    },
+    "lightgbm distribution 00": {
+      "family": "lightgbm_dist",
+      "train_years": 5.0,
+      "target": "minutes",
+      "params": {
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 200,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm distribution 01": {
+      "family": "lightgbm_dist",
+      "train_years": 5.0,
+      "target": "minutes",
+      "params": {
+        "learning_rate": 0.05,
+        "num_leaves": 255,
+        "min_child_samples": 1000,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm distribution trial 09": {
+      "family": "lightgbm_dist",
+      "train_years": 5.0,
+      "target": "minutes",
+      "bins": "fine",
+      "early_stop": "mae",
+      "params": {
+        "learning_rate": 0.05134634116063931,
+        "num_leaves": 31,
+        "min_child_samples": 3347,
+        "feature_fraction": 0.7664377047851686,
+        "bagging_fraction": 0.7501513930466364,
+        "lambda_l2": 0.0019311519626838626,
+        "max_bin": 63,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm distribution trial 01": {
+      "family": "lightgbm_dist",
+      "train_years": 5.0,
+      "target": "minutes",
+      "bins": "coarse",
+      "early_stop": "mae",
+      "params": {
+        "learning_rate": 0.19682314525119918,
+        "num_leaves": 87,
+        "min_child_samples": 1407,
+        "feature_fraction": 0.7615583440353495,
+        "bagging_fraction": 0.6176498202394518,
+        "lambda_l2": 0.03804993145349642,
+        "max_bin": 63,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    }
+  },
+  "added_for_mae": [
+    "lightgbm L1 trial 02",
+    "lightgbm L1 trial 00",
+    "lightgbm distribution 00",
+    "lightgbm distribution 01",
+    "lightgbm distribution trial 09",
+    "lightgbm distribution trial 01"
+  ],
+  "screen_mae": {
+    "lightgbm distribution 00": 21.36038400693061,
+    "lightgbm distribution trial 09": 21.364815548682664,
+    "lightgbm distribution trial 01": 21.365042762042144,
+    "lightgbm distribution trial 06": 21.370310519673737,
+    "lightgbm distribution trial 00": 21.370640108616932,
+    "lightgbm distribution 01": 21.37185897248908,
+    "lightgbm distribution 02": 21.374941035393434,
+    "lightgbm distribution trial 11": 21.379275859207446,
+    "lightgbm distribution trial 03": 21.38039302716279,
+    "lightgbm distribution 03": 21.382250608967663,
+    "lightgbm distribution trial 07": 21.38399109093286,
+    "lightgbm distribution trial 02": 21.41039840099012,
+    "lightgbm distribution trial 05": 21.41714095489334,
+    "lightgbm distribution trial 04": 21.41745612978208,
+    "lightgbm distribution trial 10": 21.424448935647085,
+    "lightgbm distribution trial 08": 21.427582907575953,
+    "lightgbm L1 trial 02": 21.43335143431545,
+    "lightgbm L1 trial 00": 21.444261203872138,
+    "linear median regression, all features": 21.480976303488177,
+    "lightgbm L1 reference": 21.48857584373703,
+    "lightgbm L1 trial 04": 21.62166515138518,
+    "lightgbm L1 trial 03": 21.8381632119185,
+    "lightgbm L1 trial 07": 22.14001422168827,
+    "lightgbm L1 trial 06": 22.692311516497476,
+    "linear regression, all features": 22.840503931612552,
+    "lightgbm L1 trial 01": 22.892792512547835,
+    "lightgbm L1 trial 05": 23.061232584542413,
+    "lightgbm Huber reference": 23.078780009212515,
+    "lightgbm tweedie trial 06": 25.01754816452421,
+    "lightgbm tweedie default params": 25.324959541334906,
+    "lightgbm tweedie trial 01": 25.33646686393741,
+    "lightgbm tweedie trial 00": 25.394385528575803,
+    "lightgbm tweedie trial 02": 25.54327351935624,
+    "lightgbm tweedie trial 04": 25.917843320513807,
+    "lightgbm tweedie trial 05": 26.05730702553854,
+    "lightgbm tweedie trial 03": 27.381245599309086,
+    "lightgbm L2 reference": 30.475183717303338,
+    "lightgbm tweedie trial 07": 34.61515272551581
+  }
+}

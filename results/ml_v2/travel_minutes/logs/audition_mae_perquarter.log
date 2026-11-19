@@ -1,0 +1,6 @@
+[      0s] frame 2022: selected 2022Q1=lightgbm distribution trial 09;2022Q2=lightgbm distribution trial 09;2022Q3=lightgbm distribution trial 09;2022Q4=lightgbm distribution trial 09; best baseline C1 linear median regression (baseline)
+[      1s] frame 2023: selected 2023Q1=lightgbm distribution trial 09;2023Q2=lightgbm distribution trial 09;2023Q3=lightgbm distribution trial 09;2023Q4=lightgbm distribution trial 09; best baseline C1 linear median regression (baseline)
+[      1s] frame 2024: selected 2024Q1=lightgbm distribution trial 09;2024Q2=lightgbm distribution trial 09;2024Q3=lightgbm distribution trial 09;2024Q4=lightgbm distribution trial 09; best baseline C1 linear median regression (baseline)
+[      1s] frame 2025: selected 2025Q1=lightgbm distribution 00;2025Q2=lightgbm distribution 00;2025Q3=lightgbm distribution 00;2025Q4=lightgbm distribution 00; best baseline C1 linear median regression (baseline)
+[      1s] frame 2026H1: selected 2026Q1=lightgbm distribution 00;2026Q2=lightgbm distribution 00; best baseline C1 linear median regression (baseline)
+exit=0

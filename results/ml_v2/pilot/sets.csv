@@ -1,0 +1,15 @@
+set,option,flight_date,weekday,period,origin,destination,airline,carrier,flight_number,departs,arrives,on_time_pct,p_ml,ml_label,on_time_pick
+1,A,2026-06-22,"Monday, June 22",between 12:00 and 16:59,DCA,RDU,PSA,OH,5367,13:58,15:18,54,0.1356,True,True
+1,B,2026-06-22,"Monday, June 22",between 12:00 and 16:59,DCA,RDU,PSA,OH,5347,16:44,18:11,54,0.1791,False,False
+2,A,2026-06-23,"Tuesday, June 23",between 12:00 and 16:59,LAS,STL,Southwest,WN,1285,12:55,18:15,81,0.0825,True,True
+2,B,2026-06-23,"Tuesday, June 23",between 12:00 and 16:59,LAS,STL,Frontier,F9,3108,13:23,18:51,81,0.1087,False,False
+2,C,2026-06-23,"Tuesday, June 23",between 12:00 and 16:59,LAS,STL,Southwest,WN,1767,16:40,21:50,81,0.1181,False,False
+3,A,2026-06-24,"Wednesday, June 24",before 12:00,PIT,PHL,American,AA,2335,08:05,09:25,68,0.0811,True,True
+3,B,2026-06-24,"Wednesday, June 24",before 12:00,PIT,PHL,American,AA,2889,10:55,12:10,68,0.0889,False,False
+4,A,2026-06-25,"Thursday, June 25",between 12:00 and 16:59,MKE,DEN,Southwest,WN,2945,13:50,15:20,86,0.1136,True,True
+4,B,2026-06-25,"Thursday, June 25",between 12:00 and 16:59,MKE,DEN,United,UA,696,14:35,16:21,86,0.1273,False,False
+5,A,2026-06-26,"Friday, June 26",at 17:00 or later,FLL,IND,Allegiant,G4,632,18:20,21:03,74,0.1781,False,True
+5,B,2026-06-26,"Friday, June 26",at 17:00 or later,FLL,IND,Southwest,WN,1863,21:25,00:05,57,0.1661,True,False
+6,A,2026-06-28,"Sunday, June 28",before 12:00,BWI,TPA,Southwest,WN,1119,06:05,08:25,82,0.0536,True,True
+6,B,2026-06-28,"Sunday, June 28",before 12:00,BWI,TPA,Southwest,WN,1120,08:50,11:15,82,0.0547,False,False
+6,C,2026-06-28,"Sunday, June 28",before 12:00,BWI,TPA,Frontier,F9,1537,11:27,13:56,82,0.1076,False,False

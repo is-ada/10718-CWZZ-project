@@ -1,0 +1,1 @@
+[      0s] candidates: ['lightgbm trial 07', 'lightgbm trial 08', 'lightgbm trial 16', 'lightgbm default params', 'lightgbm tweedie trial 06', 'lightgbm tweedie default params', 'logistic C=10.0', 'random forest leaf=500 max_features=0.1', 'mlp (128, 64) alpha=0.0001', 'lightgbm trial 03']

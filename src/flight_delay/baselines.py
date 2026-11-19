@@ -27,6 +27,29 @@ def historical_frequency(X):
     return probabilities
 
 
+def historical_mean_delay(X, min_flight_history=20, min_route_history=100):
+    """Non-ML minutes baseline: the flight number's average arrival delay in the lagged 30-day window
+    (what travel sites summarize as "often delayed by 30+ min"), backing off to route, carrier and
+    all flights with the same thresholds as ``empirical_probabilities``. It is a signed mean (early
+    arrivals count negative) and ignores cancellations."""
+    estimate = X.history_global_mean_arrival_delay_minutes.astype(float).fillna(0.0)
+    for level, minimum in [("carrier", min_route_history), ("route", min_route_history), ("flight", min_flight_history)]:
+        n = X[f"history_{level}_n_completed"].astype(float)
+        m = X[f"history_{level}_mean_arrival_delay_minutes"].astype(float)
+        estimate = estimate.where(~(n.ge(minimum) & m.notna()), m)
+    return estimate
+
+
+def expected_minutes(probabilities, class_minutes, no_arrival_minutes, divert_rate=0.0):
+    """Expected effective minutes from cancellation and 3-class delay probabilities:
+    P(no arrival) * L + (1 - P(no arrival)) * sum_k P(class k) * mean lateness of class k (fit window),
+    with P(no arrival) = P(cancel) + the fit window's diversion rate (the logistic baseline does not
+    model diversions)."""
+    p_gone = (probabilities["p_cancelled"] + divert_rate).clip(upper=1.0)
+    completed = sum(probabilities[c] * class_minutes[k] for k, c in enumerate(DELAY_PROBABILITIES))
+    return p_gone * no_arrival_minutes + (1 - p_gone) * completed
+
+
 def departure_minutes(X):
     hhmm = X.scheduled_departure_hhmm.astype(float)
     return (hhmm // 100) * 60 + hhmm % 100

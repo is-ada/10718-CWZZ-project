@@ -1,0 +1,81 @@
+% !TeX program = pdflatex
+% ML System Evaluation, Part 1: revisions to the baselines / ML-solution submission.
+% Build: cd docs/ml_revision && latexmk -pdf main.tex
+% Numbers come from results/ml_v2 (scripts/run_backtest.sh, scripts/analyze_backtest.py).
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage[preprint]{icml2026}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{etoolbox}
+\usepackage{multirow}
+
+\makeatletter
+\let\icmlcorrespondingauthor@text\@empty
+\patchcmd{\printAffiliationsAndNotice}
+  {{ }Correspondence to: \icmlcorrespondingauthor@text.}{}{}
+  {\PackageError{ml-revision}{Could not omit the empty contact line}{}}
+\makeatother
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\XX}[1]{\textcolor{red}{\textbf{#1}}}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\setcounter{dbltopnumber}{3}
+
+\icmltitlerunning{Weather-Aware Flight Disruption Prediction: ML System Evaluation}
+\begin{document}
+\raggedbottom
+\twocolumn[
+  \icmltitle{Weather-Aware Flight Disruption Prediction:\\ML System Evaluation}
+  \begin{icmlauthorlist}
+    \icmlauthor{Ada Chen}{cmu}
+    \icmlauthor{Frank Wu}{cmu}
+    \icmlauthor{Oliver Zhang}{cmu}
+    \icmlauthor{Tianjie Zhang}{cmu}
+  \end{icmlauthorlist}
+  \icmlaffiliation{cmu}{Carnegie Mellon University, Pittsburgh, Pennsylvania, USA}
+  \icmlkeywords{flight disruption prediction, temporal cross-validation, regret, model selection}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\section{Part 1: Revisions Based on Feedback}
+\label{sec:part1}
+
+\input{part1}
+
+\section{Part 2: Field Evaluation Design}
+\label{sec:part2}
+
+\input{part2}
+
+\section{Part 3: Pilot Field Evaluation}
+\label{sec:part3}
+
+\input{part3}
+
+\begin{thebibliography}{9}
+\bibitem[Barnhart et al.(2015)]{barnhart2015}
+Barnhart, C., Fearing, D., Vanderboll, A., Vaze, V., and Yan, C.
+\newblock Analysis of passenger delays and the tarmac delay rule.
+\newblock NEXTOR Research Symposium, May 2015.
+\newblock \url{https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf}.
+
+\bibitem[Center for Data Science and Public Policy(2024)]{triage}
+Center for Data Science and Public Policy.
+\newblock Triage: temporal cross-validation and model selection (audition).
+\newblock \url{https://dssg.github.io/triage/dirtyduck/triage_intro/}.
+\end{thebibliography}
+
+\end{document}

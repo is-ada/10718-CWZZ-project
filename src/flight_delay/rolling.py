@@ -35,11 +35,34 @@ RECENT_QUARTERS = ["2026Q1", "2026Q2"]
 BACKTEST_QUARTERS = [f"{y}Q{i}" for y in (2022, 2023) for i in range(1, 5)]
 
 
+def quarters(first, last):
+    return [str(p) for p in pd.period_range(first, last, freq="Q")]
+
+
+# --- Revised temporal design (triage-style multi-split evaluation; scripts/run_ml.py screen/matrix/audition) ---
+# Every candidate is retrained deployment-style for EVERY quarter below; frames then shift the
+# (select on earlier quarters -> test on one year) split back in time over that one matrix.
+# Earliest training date: the 365-day history features (window d-455 / d-485) are complete from here on.
+FIT_FLOOR = {"travel_day": pd.Timestamp("2017-04-01"), "booking": pd.Timestamp("2017-05-01")}
+MATRIX_QUARTERS = quarters("2019Q1", "2026Q2")
+COVID_QUARTERS = quarters("2020Q1", "2021Q4")     # reported, never used to choose among candidates
+FRAMES = {                                       # test year -> its quarters (selection uses earlier quarters only)
+    "2022": quarters("2022Q1", "2022Q4"), "2023": quarters("2023Q1", "2023Q4"),
+    "2024": quarters("2024Q1", "2024Q4"), "2025": quarters("2025Q1", "2025Q4"), "2026H1": quarters("2026Q1", "2026Q2"),
+}
+# Stage-1 screening (shortlist only): the two latest quarters fully labeled before the 2023 test year's
+# first model build. They precede every test year, but 2021Q4 (and, for booking, part of 2021Q3) is not yet
+# published when 2022 starts, so the 2022 frame is supplementary; 2023-2026H1 are clean.
+SCREEN_QUARTERS = ["2021Q3", "2021Q4"]
+SELECTABLE_QUARTERS = [q for q in MATRIX_QUARTERS if q not in COVID_QUARTERS]
+
+
 @dataclass(frozen=True)
 class Fold:
     quarter: str
     horizon: str
     train_years: float = 3.0
+    floor: bool = False  # revised design: start training no earlier than FIT_FLOOR (full 365-day history)
 
     @property
     def test_start(self):
@@ -59,7 +82,12 @@ class Fold:
 
     @property
     def fit_start(self):
-        return max(self.calibration_start - pd.Timedelta(days=round(365.25 * self.train_years)), pd.Timestamp("2016-01-01"))
+        floor = FIT_FLOOR[self.horizon] if self.floor else pd.Timestamp("2016-01-01")
+        return max(self.calibration_start - pd.Timedelta(days=round(365.25 * self.train_years)), floor)
+
+    @property
+    def effective_years(self):  # training years actually available (< train_years for early quarters)
+        return (self.calibration_start - self.fit_start).days / 365.25
 
     @property
     def last_year_quarter(self):  # (start, end) of the same calendar quarter one year earlier
@@ -135,3 +163,20 @@ def sample_fraction(fold, rows, approx_rows_per_year=6_400_000):
     """Hash fraction that gives about ``rows`` fit rows for this fold's window."""
     years = (fold.calibration_start - fold.fit_start).days / 365.25
     return min(1.0, rows / (approx_rows_per_year * years))
+
+
+def window_rows(start, end, data_dir=DEFAULT_DATA):
+    """Flights with a full history window and flight date in [start, end), from the monthly coverage
+    report (partial months prorated by day). Used to size hashed samples exactly, including the
+    low-traffic 2020-2021 months that the flat 6.4M/year approximation over-counts."""
+    cov = pd.read_csv(Path(data_dir) / "reports" / "monthly_coverage.csv")
+    cov["start"] = pd.to_datetime(cov.month + "-01")
+    cov["end"] = cov.start + pd.offsets.MonthBegin(1)
+    lo, hi = pd.Timestamp(start), pd.Timestamp(end)
+    overlap = (cov.end.clip(upper=hi) - cov.start.clip(lower=lo)).dt.days.clip(lower=0)
+    return float((cov.full_history_window * overlap / (cov.end - cov.start).dt.days).sum())
+
+
+def exact_sample_fraction(fold, rows, data_dir=DEFAULT_DATA):
+    """Hash fraction that gives about ``rows`` fit rows, from actual monthly flight counts."""
+    return min(1.0, rows / max(window_rows(fold.fit_start, fold.calibration_start, data_dir), 1.0))

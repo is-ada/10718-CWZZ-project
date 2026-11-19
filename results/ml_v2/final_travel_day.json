@@ -1,0 +1,45 @@
+{
+  "name": "lightgbm trial 03",
+  "spec": {
+    "family": "lightgbm",
+    "train_years": 5.0,
+    "params": {
+      "learning_rate": 0.03031588166611541,
+      "num_leaves": 206,
+      "min_child_samples": 608,
+      "feature_fraction": 0.8277421418742905,
+      "bagging_fraction": 0.8046596260631187,
+      "lambda_l2": 0.05057631732834418,
+      "cat_smooth": 47.3713673741198,
+      "deterministic": true,
+      "force_col_wise": true
+    }
+  },
+  "rule": "mean over selectable quarters",
+  "selection_quarters": [
+    "2019Q1",
+    "2019Q2",
+    "2019Q3",
+    "2019Q4",
+    "2022Q1",
+    "2022Q2",
+    "2022Q3",
+    "2022Q4",
+    "2023Q1",
+    "2023Q2",
+    "2023Q3",
+    "2023Q4",
+    "2024Q1",
+    "2024Q2",
+    "2024Q3",
+    "2024Q4",
+    "2025Q1",
+    "2025Q2",
+    "2025Q3",
+    "2025Q4",
+    "2026Q1",
+    "2026Q2"
+  ],
+  "best_baseline": "C logistic regression (baseline)",
+  "threshold_rule": "last_year_quarter"
+}

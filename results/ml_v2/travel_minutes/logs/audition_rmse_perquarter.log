@@ -1,0 +1,6 @@
+[      0s] frame 2022: selected 2022Q1=lightgbm L2 reference;2022Q2=lightgbm L2 reference;2022Q3=lightgbm L2 reference;2022Q4=lightgbm L2 reference; best baseline Cm logistic regression, expected minutes
+[      1s] frame 2023: selected 2023Q1=lightgbm L2 reference;2023Q2=lightgbm L2 reference;2023Q3=lightgbm tweedie trial 04;2023Q4=lightgbm tweedie trial 04; best baseline Cm logistic regression, expected minutes
+[      1s] frame 2024: selected 2024Q1=lightgbm tweedie trial 04;2024Q2=lightgbm tweedie trial 04;2024Q3=lightgbm tweedie trial 04;2024Q4=lightgbm tweedie trial 04; best baseline Cm logistic regression, expected minutes
+[      1s] frame 2025: selected 2025Q1=lightgbm tweedie trial 04;2025Q2=lightgbm tweedie trial 04;2025Q3=lightgbm tweedie trial 04;2025Q4=lightgbm tweedie trial 04; best baseline Cm logistic regression, expected minutes
+[      1s] frame 2026H1: selected 2026Q1=lightgbm tweedie trial 04;2026Q2=lightgbm tweedie trial 04; best baseline Cm logistic regression, expected minutes
+exit=0
