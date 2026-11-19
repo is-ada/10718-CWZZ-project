@@ -1,0 +1,48 @@
+[     26s] 2019Q1 years=2.0: fit 2,100,750 calibration 1,738,644 test 1,626,523
+[    153s]   lightgbm tweedie trial 03: 126s, trees 101
+[    187s] 2019Q1 years=3.0: fit 2,100,750 calibration 1,738,644 test 1,626,523
+[    317s]   lightgbm tweedie default params: 107s, trees 92
+[    404s]   lightgbm L2 reference: 87s, trees 123
+[    539s]   lightgbm Huber reference: 135s, trees 233
+[    584s]   linear regression, all features: 45s, trees None
+[    655s]   lightgbm L1 reference: 71s, trees 3
+[    704s]   linear median regression, all features: 49s, trees None
+[    731s] 2019Q1 years=5.0: fit 2,100,750 calibration 1,738,644 test 1,626,523
+[    857s]   lightgbm tweedie trial 04: 126s, trees 44
+[    860s] matrix 2019Q1 done in 860s
+[    903s] 2023Q1 years=2.0: fit 2,100,269 calibration 1,598,660 test 1,503,705
+[   1032s]   lightgbm tweedie trial 03: 128s, trees 87
+[   1061s] 2023Q1 years=3.0: fit 2,101,540 calibration 1,598,660 test 1,503,705
+[   1305s]   lightgbm tweedie default params: 221s, trees 388
+[   1418s]   lightgbm L2 reference: 113s, trees 210
+[   1520s]   lightgbm Huber reference: 102s, trees 115
+[   1562s]   linear regression, all features: 42s, trees None
+[   1830s]   lightgbm L1 reference: 268s, trees 486
+[   1877s]   linear median regression, all features: 47s, trees None
+[   1917s] 2023Q1 years=5.0: fit 2,103,319 calibration 1,598,660 test 1,503,705
+[   2050s]   lightgbm tweedie trial 04: 132s, trees 56
+[   2053s] matrix 2023Q1 done in 1193s
+[   2093s] 2025Q1 years=2.0: fit 2,102,061 calibration 1,689,238 test 1,520,512
+[   2266s]   lightgbm tweedie trial 03: 173s, trees 98
+[   2300s] 2025Q1 years=3.0: fit 2,100,998 calibration 1,689,238 test 1,520,512
+[   2450s]   lightgbm tweedie default params: 127s, trees 121
+[   2517s]   lightgbm L2 reference: 67s, trees 66
+[   2630s]   lightgbm Huber reference: 114s, trees 135
+[   2672s]   linear regression, all features: 42s, trees None
+[   2988s]   lightgbm L1 reference: 316s, trees 634
+[   3038s]   linear median regression, all features: 50s, trees None
+[   3088s] 2025Q1 years=5.0: fit 2,102,109 calibration 1,689,238 test 1,520,512
+[   3210s]   lightgbm tweedie trial 04: 122s, trees 51
+[   3213s] matrix 2025Q1 done in 1160s
+[   3247s] 2020Q4 years=2.0: fit 2,104,194 calibration 639,111 test 1,020,084
+[   3348s]   lightgbm tweedie trial 03: 101s, trees 24
+[   3376s] 2020Q4 years=3.0: fit 2,103,756 calibration 639,111 test 1,020,084
+[   3481s]   lightgbm tweedie default params: 84s, trees 46
+[   3568s]   lightgbm L2 reference: 87s, trees 167
+[   3654s]   lightgbm Huber reference: 86s, trees 124
+[   3691s]   linear regression, all features: 37s, trees None
+[   3751s]   lightgbm L1 reference: 60s, trees 5
+[   3795s]   linear median regression, all features: 44s, trees None
+[   3825s] 2020Q4 years=5.0: fit 2,103,607 calibration 639,111 test 1,020,084
+[   3916s]   lightgbm tweedie trial 04: 91s, trees 15
+[   3918s] matrix 2020Q4 done in 706s

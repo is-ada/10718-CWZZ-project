@@ -1,0 +1,6 @@
+[     27s] screen 2021Q4 years=3.0: fit 2,102,211 test 1,551,385
+[    269s]   lightgbm distribution 02: RMSE 67.509 MAE 19.220 (242s, trees 284)
+[    664s]   lightgbm distribution 03: RMSE 67.561 MAE 19.229 (395s, trees 338)
+[    687s] screen 2021Q4 years=5.0: fit 2,102,299 test 1,551,385
+[   1071s]   lightgbm distribution 00: RMSE 67.557 MAE 19.222 (384s, trees 313)
+[   1538s]   lightgbm distribution 01: RMSE 67.646 MAE 19.241 (466s, trees 163)

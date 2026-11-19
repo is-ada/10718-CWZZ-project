@@ -1,0 +1,12 @@
+[     28s] 2019Q2 years=5.0: fit 2,102,162 calibration 1,656,549 test 1,753,262
+[    177s]   lightgbm L1 trial 02: 149s, trees 28
+[    504s]   lightgbm L1 trial 00: 327s, trees 538
+[    507s] matrix 2019Q2 done in 507s (2 groups)
+[    586s] 2023Q1 years=5.0: fit 2,103,319 calibration 1,598,660 test 1,503,705
+[   1777s]   lightgbm L1 trial 02: 1191s, trees 877
+[   2368s]   lightgbm L1 trial 00: 591s, trees 1218
+[   2370s] matrix 2023Q1 done in 1863s (2 groups)
+[   2414s] 2020Q2 years=5.0: fit 2,102,925 calibration 1,714,244 test 652,958
+[   2580s]   lightgbm L1 trial 02: 167s, trees 33
+[   2942s]   lightgbm L1 trial 00: 361s, trees 884
+[   2943s] matrix 2020Q2 done in 573s (2 groups)

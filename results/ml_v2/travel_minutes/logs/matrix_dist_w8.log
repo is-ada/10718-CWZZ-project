@@ -1,0 +1,18 @@
+[     50s] 2022Q4 years=5.0: fit 2,103,281 calibration 1,587,753 test 1,553,486
+[   1281s]   lightgbm distribution 00: 1231s, trees 193
+[   3311s]   lightgbm distribution 01: 2030s, trees 110
+[   8293s]   lightgbm distribution trial 09: 4982s, trees 717
+[   8903s]   lightgbm distribution trial 01: 611s, trees 68
+[   8907s] matrix 2022Q4 done in 8907s (4 groups)
+[   8983s] 2023Q4 years=5.0: fit 2,101,946 calibration 1,594,459 test 1,608,450
+[  10926s]   lightgbm distribution 00: 1943s, trees 302
+[  12909s]   lightgbm distribution 01: 1983s, trees 144
+[  15860s]   lightgbm distribution trial 09: 2951s, trees 416
+[  16227s]   lightgbm distribution trial 01: 367s, trees 29
+[  16230s] matrix 2023Q4 done in 7322s (4 groups)
+[  16304s] 2026Q1 years=5.0: fit 2,100,870 calibration 1,653,693 test 1,551,690
+[  18184s]   lightgbm distribution 00: 1881s, trees 377
+[  20125s]   lightgbm distribution 01: 1941s, trees 152
+[  26961s]   lightgbm distribution trial 09: 6836s, trees 988
+[  27885s]   lightgbm distribution trial 01: 923s, trees 148
+[  27887s] matrix 2026Q1 done in 11658s (4 groups)

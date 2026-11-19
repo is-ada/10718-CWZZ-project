@@ -1,0 +1,24 @@
+[     26s] 2019Q1 years=5.0: fit 2,100,750 calibration 1,738,644 test 1,626,523
+[    240s]   lightgbm L1 trial 02: 214s, trees 94
+[    578s]   lightgbm L1 trial 00: 338s, trees 513
+[    581s] matrix 2019Q1 done in 581s (2 groups)
+[    657s] 2023Q3 years=5.0: fit 2,102,734 calibration 1,519,494 test 1,650,727
+[    828s]   lightgbm L1 trial 02: 171s, trees 36
+[    908s]   lightgbm L1 trial 00: 80s, trees 12
+[    911s] matrix 2023Q3 done in 330s (2 groups)
+[    976s] 2024Q2 years=5.0: fit 2,101,441 calibration 1,587,092 test 1,675,359
+[   1117s]   lightgbm L1 trial 02: 141s, trees 1
+[   1206s]   lightgbm L1 trial 00: 89s, trees 16
+[   1209s] matrix 2024Q2 done in 298s (2 groups)
+[   1272s] 2024Q4 years=5.0: fit 2,101,052 calibration 1,676,687 test 1,656,897
+[   2176s]   lightgbm L1 trial 02: 904s, trees 635
+[   2394s]   lightgbm L1 trial 00: 218s, trees 333
+[   2396s] matrix 2024Q4 done in 1187s (2 groups)
+[   2432s] 2020Q4 years=5.0: fit 2,103,607 calibration 639,111 test 1,020,084
+[   2554s]   lightgbm L1 trial 02: 122s, trees 1
+[   2617s]   lightgbm L1 trial 00: 62s, trees 1
+[   2618s] matrix 2020Q4 done in 222s (2 groups)
+[   2664s] 2021Q2 years=5.0: fit 2,101,764 calibration 1,009,149 test 1,391,163
+[   2793s]   lightgbm L1 trial 02: 129s, trees 6
+[   2869s]   lightgbm L1 trial 00: 76s, trees 41
+[   2871s] matrix 2021Q2 done in 253s (2 groups)

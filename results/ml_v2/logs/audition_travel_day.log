@@ -1,0 +1,5 @@
+[     20s] frame 2022: selected lightgbm trial 08 on 4 quarters; best baseline C logistic regression (baseline)
+[     34s] frame 2023: selected lightgbm trial 03 on 7 quarters; best baseline C logistic regression (baseline)
+[     50s] frame 2024: selected lightgbm trial 03 on 11 quarters; best baseline C logistic regression (baseline)
+[     68s] frame 2025: selected lightgbm trial 08 on 15 quarters; best baseline C logistic regression (baseline)
+[     76s] frame 2026H1: selected lightgbm trial 03 on 19 quarters; best baseline C logistic regression (baseline)

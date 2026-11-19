@@ -1,0 +1,5 @@
+[     35s] frame 2022: selected lightgbm tweedie trial 06 on 4 quarters; best baseline C logistic regression (baseline)
+[     69s] frame 2023: selected lightgbm tweedie default params on 6 quarters; best baseline C logistic regression (baseline)
+[    104s] frame 2024: selected lightgbm trial 08 on 10 quarters; best baseline C logistic regression (baseline)
+[    140s] frame 2025: selected lightgbm trial 08 on 14 quarters; best baseline C logistic regression (baseline)
+[    157s] frame 2026H1: selected lightgbm trial 08 on 18 quarters; best baseline C logistic regression (baseline)

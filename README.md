@@ -201,3 +201,38 @@ are committed to Git. Raw publisher downloads, generated local copies, transfer
 caches, and DuckDB files are ignored by Git. The DuckDB
 views reference this checkout's absolute paths; after moving the checkout, recreate
 them with `python scripts/prepare_data.py --stage catalog`.
+
+## Revised evaluation (ML System Evaluation, Part 1)
+
+The revision report is [docs/ml_revision/main.pdf](docs/ml_revision/main.pdf) (source `part1.tex`;
+build with `cd docs/ml_revision && latexmk -pdf main.tex`). It replaces the single 2024-select /
+2025-test split with triage-style temporal cross-validation and measures both decisions in minutes.
+
+```bash
+scripts/run_backtest.sh       # first pass: screen -> candidates -> matrix -> audition (both horizons)
+scripts/run_revision2.sh      # travel-day minutes evaluation + booking re-run with capped minutes
+scripts/run_travel_l1.sh      # travel day: absolute-error (L1) LightGBM trials for the MAE evaluation
+scripts/run_travel_dist.sh    # travel day: distribution models (median of binned multiclass LightGBM)
+scripts/run_travel_subgroups.sh  # travel day: pre-departure subgroups where the selected model gains
+python scripts/report_tables.py --concise   # rows of the report's results table
+python scripts/analyze_backtest.py          # figures (docs/ml_revision/figures)
+```
+
+- Every shortlisted model and every baseline is retrained, deployment-style, for each quarter
+  2019Q1–2026Q2 (`rolling.MATRIX_QUARTERS`; training starts no earlier than April 2017).
+- One choice per test quarter (2022Q1–2026Q2): the configuration with the lowest mean model metric on
+  the non-COVID quarters already published when that quarter's model is built (`run_ml.labeled_by`,
+  `run_ml.quarter_picks`); test quarters are pooled by year (2022 supplementary, 2023, 2024, 2025,
+  2026H1). The protocol figure is `scripts/fig_protocol.py`.
+- Effective minutes (`evaluation.effective_minutes`): minutes late at arrival (early = 0), capped at
+  420; cancelled or diverted = 420 (180 as sensitivity).
+- Booking task/model metric: minutes regret against the best option of the choice set
+  (`scripts/run_ml.py`, outputs `results/ml_v2/*_booking*`).
+- Travel-day task/model metric: mean absolute error (minutes per flight) of the delay estimate made
+  2 hours before departure, used for validation (selection) and test (`scripts/run_travel_minutes.py
+  audition --metric mae`; outputs `results/ml_v2/travel_minutes/*_mae.*`, RMSE as sensitivity in
+  `*_rmse.*`). Candidates include median-of-distribution models (multiclass LightGBM over minute bins).
+  It replaces the warning at a 5% false-alarm rate (still in `results/ml_v2/*_travel_day*`).
+  Subgroup comparison: `results/ml_v2/travel_minutes/subgroups_mae.csv`.
+- Per-quarter unit files (`matrix/*/*_units.parquet`) are regenerated and not tracked; superseded
+  first-pass outputs (uncapped minutes) are in `results/ml_v2/superseded_uncapped/`.

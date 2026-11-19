@@ -1,0 +1,47 @@
+{
+  "name": "lightgbm tweedie trial 04",
+  "spec": {
+    "family": "lightgbm",
+    "train_years": 5.0,
+    "params": {
+      "learning_rate": 0.12275514572230099,
+      "num_leaves": 164,
+      "min_child_samples": 2148,
+      "feature_fraction": 0.946582352723856,
+      "bagging_fraction": 0.554912012751021,
+      "lambda_l2": 0.0013822619940116801,
+      "cat_smooth": 54.50065837130954,
+      "objective": "tweedie",
+      "metric": "tweedie",
+      "tweedie_variance_power": 1.3321811015623972,
+      "deterministic": true,
+      "force_col_wise": true
+    },
+    "target": "minutes"
+  },
+  "best_baseline": "Cm logistic regression, expected minutes",
+  "selection_quarters": [
+    "2019Q1",
+    "2019Q2",
+    "2019Q3",
+    "2019Q4",
+    "2022Q1",
+    "2022Q2",
+    "2022Q3",
+    "2022Q4",
+    "2023Q1",
+    "2023Q2",
+    "2023Q3",
+    "2023Q4",
+    "2024Q1",
+    "2024Q2",
+    "2024Q3",
+    "2024Q4",
+    "2025Q1",
+    "2025Q2",
+    "2025Q3",
+    "2025Q4",
+    "2026Q1",
+    "2026Q2"
+  ]
+}

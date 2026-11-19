@@ -1,0 +1,8 @@
+method,min_trees,median_trees,quarters_under_20_trees
+lightgbm default params,1.0,58.5,7
+lightgbm trial 03,1.0,104.0,4
+lightgbm trial 07,1.0,40.0,7
+lightgbm trial 08,1.0,64.0,4
+lightgbm trial 16,1.0,63.5,8
+lightgbm tweedie trial 04,1.0,20.0,15
+lightgbm tweedie trial 06,1.0,88.0,5

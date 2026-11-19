@@ -1,0 +1,57 @@
+[     31s] 2019Q4 travel_day: fit 2,102,119 calibration 1,752,128 test 1,736,089
+[     47s]   threshold windows: recent 1,752,128, last_year_quarter 1,393,567, last_year 1,416,311
+[    240s]   lightgbm trial 00: 170s, trees 185
+[    459s]   lightgbm default params: 219s, trees 354
+[    629s]   lightgbm tweedie trial 06: 170s, trees 251
+[    746s]   lightgbm tweedie default params: 117s, trees 136
+[    867s]   logistic C=0.01: 120s
+[   1197s]   random forest leaf=50 max_features=0.1: 330s
+[   1324s]   mlp (64,) alpha=0.0001: 127s
+[   1403s] 2019Q4 travel_day: fit 2,102,119 calibration 1,752,128 test 1,736,089
+[   1437s]   threshold windows: recent 1,752,128, last_year_quarter 1,393,567, last_year 1,416,311
+[   1838s]   lightgbm trial 08: 401s, trees 291
+[   2258s]   lightgbm trial 03: 420s, trees 294
+[   2263s] matrix travel_day 2019Q4 done in 2263s
+[   2302s] 2024Q1 travel_day: fit 2,100,031 calibration 1,638,547 test 1,535,987
+[   2323s]   threshold windows: recent 1,638,547, last_year_quarter 1,317,622, last_year 1,382,796
+[   2643s]   lightgbm trial 00: 294s, trees 332
+[   2876s]   lightgbm default params: 233s, trees 283
+[   3122s]   lightgbm tweedie trial 06: 247s, trees 301
+[   3323s]   lightgbm tweedie default params: 201s, trees 172
+[   3436s]   logistic C=0.01: 113s
+[   3809s]   random forest leaf=50 max_features=0.1: 373s
+[   3935s]   mlp (64,) alpha=0.0001: 126s
+[   3999s] 2024Q1 travel_day: fit 2,101,195 calibration 1,638,547 test 1,535,987
+[   4024s]   threshold windows: recent 1,638,547, last_year_quarter 1,397,352, last_year 1,466,418
+[   4420s]   lightgbm trial 08: 395s, trees 331
+[   4798s]   lightgbm trial 03: 378s, trees 281
+[   4803s] matrix travel_day 2024Q1 done in 2540s
+[   4855s] 2025Q3 travel_day: fit 2,100,559 calibration 1,538,000 test 1,672,859
+[   4878s]   threshold windows: recent 1,538,000, last_year_quarter 1,523,327, last_year 1,461,643
+[   5200s]   lightgbm trial 00: 292s, trees 324
+[   5586s]   lightgbm default params: 385s, trees 500
+[   5886s]   lightgbm tweedie trial 06: 300s, trees 405
+[   6103s]   lightgbm tweedie default params: 217s, trees 245
+[   6218s]   logistic C=0.01: 115s
+[   6588s]   random forest leaf=50 max_features=0.1: 370s
+[   6742s]   mlp (64,) alpha=0.0001: 154s
+[   6820s] 2025Q3 travel_day: fit 2,101,577 calibration 1,538,000 test 1,672,859
+[   6844s]   threshold windows: recent 1,538,000, last_year_quarter 1,587,429, last_year 1,522,928
+[   7555s]   lightgbm trial 08: 712s, trees 572
+[   8445s]   lightgbm trial 03: 889s, trees 713
+[   8451s] matrix travel_day 2025Q3 done in 3648s
+[   8512s] 2021Q4 travel_day: fit 2,102,211 calibration 1,397,747 test 1,551,385
+[   8528s]   threshold windows: recent 1,397,747, last_year_quarter 897,271, last_year 982,197
+[   8892s]   lightgbm trial 00: 339s, trees 423
+[   9034s]   lightgbm default params: 142s, trees 133
+[   9173s]   lightgbm tweedie trial 06: 138s, trees 132
+[   9297s]   lightgbm tweedie default params: 124s, trees 71
+[   9425s]   logistic C=0.01: 128s
+[   9763s]   random forest leaf=50 max_features=0.1: 338s
+[   9882s]   mlp (64,) alpha=0.0001: 119s
+[   9940s] 2021Q4 travel_day: fit 2,102,299 calibration 1,397,747 test 1,551,385
+[   9955s]   threshold windows: recent 1,397,747, last_year_quarter 927,157, last_year 1,015,035
+[  10453s]   lightgbm trial 08: 498s, trees 459
+[  11016s]   lightgbm trial 03: 563s, trees 517
+[  11020s] matrix travel_day 2021Q4 done in 2568s
+[  11020s] matrix travel_day: quarters not finished (failed or still running elsewhere): ['2021Q1']

@@ -1,0 +1,94 @@
+% Part 2: field evaluation design. Power numbers from the 2025 booking choice
+% sets (scripts/field_power_sets.py, scripts/field_power.py; per-set regret identical to results/ml_v2).
+We have no booking site or app. What we can put in front of travelers is a simple web form that lists
+the nonstop flights for a trip and records which one they would book. We therefore test the booking
+recommendation, the decision that is a choice among options; the travel-day estimate would need
+delivery on the day of travel, which a form cannot do. The experiment is a randomized choice
+experiment on real upcoming flights: flights and fares are real, the choice is stated rather than paid
+for, and the outcome is what actually happens to the chosen flight.
+
+\textbf{1. Causal question.} Does labeling the flight our model ranks least likely to be disrupted
+reduce the minutes regret of the flight that US domestic travelers choose, among nonstop flights on the
+same route, date and time of day at our 30 hubs, compared to the same list without the label, as on
+booking sites today?
+
+\textbf{Population and choice sets.} Adults in the US who took a domestic flight in the last 12
+months, recruited from a paid online panel. Every week we build a pool of choice sets as in Part~1:
+nonstop flights departing 28--34 days later (the booking horizon) on randomly drawn hub routes,
+grouped by route, date and departure period (before 12:00, 12:00--16:59, 17:00 and later), at least two
+options, all operated by airlines that report to BTS. Fares and each flight's published on-time
+percentage are copied from a fare search site by hand.
+
+\textbf{2. Unit of randomization: the participant.} Each participant answers 20 choice sets drawn at
+random from the current pool (``You fly from Chicago to New York on Thursday, Dec 17, leaving after
+noon; you pay the fare. Which flight would you book?'') and is assigned 1:1 by a seeded random
+permutation in blocks of four. In deployment a traveler would see the label on every search. If one
+person saw it on some sets and not others, the labeled sets would change how they read the rest and
+reveal what we test. Both arms draw from the same pool, so a storm on a given day hits both arms
+alike: the arm difference comes only from the choices.
+
+\textbf{3. Arms.} Two arms. \emph{Control (today):} options in departure order with airline, flight
+number, departure and arrival times, fare and the published on-time percentage (our current-practice
+baseline). \emph{ML:} the identical list with one added line on the flight with the lowest predicted
+probability of cancellation, diversion or arriving 60+ minutes late, from the selected booking model
+(binary LightGBM trial~08): ``Lowest chance of cancellation or 1-hour delay''. Nothing is reordered. In
+both arms we log which flight the model and the on-time percentage would pick. We do not add an arm
+that labels the best on-time percentage: following it instead of the model costs 1.4 minutes per
+trip at full compliance (Part~1), far below what any sample we can reach would detect.
+
+\textbf{4. Primary outcome.} Minutes regret of the chosen flight, the Part~1 task metric: its
+effective minutes (late arrival minutes, early $=0$, capped at 420; 420 if cancelled or diverted)
+minus the minimum over its set, from BTS data for the departure month (published about two months
+later). It is analyzed by intention to treat, whether or not participants follow the label: a
+regression of per-choice regret on the arm with choice-set fixed effects, with standard errors
+clustered by participant and by departure date, pre-registered before any outcome is known.
+
+\textbf{5. Secondary outcomes.} (i)~Label uptake: the share of choices of the labeled flight, against
+the share of control choices of the flight that would have been labeled. (ii)~0/1 regret and arrival
+delay of the chosen flight. (iii)~Fare premium over the cheapest option, as a guardrail. (iv)~Trust in
+the label (1--5) and the reason for not choosing it (fare, time, airline, loyalty). (v)~Pre-specified
+subgroups: sets where the model and the on-time percentage disagree, multi-airline sets and frequent
+flyers.
+
+\textbf{6. Power.} We computed power on the 1.5M choice sets of 2025 (3.1 options on average), with the
+selected model refit for each quarter as in Part~1. If control choices ignore disruption risk, control
+regret is 17.9 minutes per choice and always following the label would save 2.9 (the label's flight
+averages 15.0). If a share $c$ of choices follow the label and the rest are as in control, the effect is
+$c\times2.9$. The noise has two sources, and both shrink only with more choices and more sets. Which
+option a participant picks matters a lot: a single cancellation costs 420 minutes, and a set's options
+differ by 45 minutes (SD). Which sets are sampled also matters, because most sets have no disruption.
+With 20 choices per participant and sets spread over seven departure dates a week:
+\begin{itemize}
+  \item \emph{Realistic sample.} Four of us can price about 40 sets and recruit about 20 participants per
+  arm a week. After four weeks (80 per arm, 168 sets) the minimum detectable effect on regret is 10
+  minutes per choice, 3.5 times what full compliance would save (power 12\% even if everyone followed
+  the label). Uptake is detectable: $c\ge0.18$ (label share 38\% to 49\%).
+  \item \emph{Expected effect.} We expect $c=0.25$, an effect of 0.7 minutes (4\%).
+  \textbf{To detect a 0.7-minute (4\%) reduction in minutes regret per choice at 80\% power, we need
+  6,300 participants per arm (20 choices each, over 4,100 choice sets), which at our rate of 300
+  participants per arm and 200 new choice sets per week is 21 weeks}, about \$25k in panel fees.
+\end{itemize}
+If control participants already pick by on-time percentage, control regret is 16.4 and the effect
+about halves, which quadruples the sample. At any smaller scale, the experiment measures uptake, and
+uptake times the Part~1 gain is reported as a projection, labeled as model-based.
+
+\textbf{7. Risks and what we do about each.}
+\begin{itemize}
+  \item \emph{Stated, unpaid choices may overstate uptake.} Real fares, ``you pay'' framing, only recent
+  flyers; uptake is reported as an upper bound. A follow-up arm of travelers booking a real trip would
+  report the flight they bought.
+  \item \emph{Participants look up forecasts or flight status.} Flights are 4--5 weeks out, beyond
+  weather forecasts, and each pool closes 25 days before departure.
+  \item \emph{The outcome depends on which days are stormy.} Pools cover seven departure dates each week
+  over 21 weeks, and standard errors are clustered by date.
+  \item \emph{Missing outcomes.} Sets exclude airlines that do not report to BTS (e.g.\ Breeze, Avelo,
+  and Endeavor-operated Delta Connection since 2025). BTS omits flights cancelled more than seven days
+  ahead, so we check every set's schedule one week before departure. Removed flights count as
+  cancelled, with a pre-registered sensitivity that drops them.
+  \item \emph{Demand effects.} Recruitment describes ``a flight search study'' and does not mention
+  reliability. An attention check screens participants, and people who know this project are excluded.
+  \item \emph{Analysis choices after seeing outcomes.} Outcome, estimator and exclusions are
+  pre-registered.
+\end{itemize}
+Participants book nothing and give informed consent; we collect no personal data beyond age band
+and flying frequency, and would seek an IRB exemption.

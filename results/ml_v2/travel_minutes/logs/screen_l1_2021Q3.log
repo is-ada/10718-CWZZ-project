@@ -1,0 +1,12 @@
+[     24s] screen 2021Q3 years=1.0: fit 2,101,900 test 1,585,912
+[     57s]   lightgbm L1 trial 01: RMSE 76.589 MAE 25.825 (32s, trees 3)
+[     88s]   lightgbm L1 trial 05: RMSE 76.022 MAE 24.159 (32s, trees 2)
+[    125s]   lightgbm L1 trial 07: RMSE 75.943 MAE 23.824 (37s, trees 1)
+[    143s] screen 2021Q3 years=2.0: fit 2,101,147 test 1,585,912
+[    198s]   lightgbm L1 trial 03: RMSE 75.788 MAE 23.585 (55s, trees 450)
+[    220s]   lightgbm L1 trial 06: RMSE 75.994 MAE 23.637 (22s, trees 1)
+[    239s] screen 2021Q3 years=3.0: fit 2,102,007 test 1,585,912
+[    281s]   lightgbm L1 trial 04: RMSE 75.933 MAE 23.614 (41s, trees 6)
+[    302s] screen 2021Q3 years=5.0: fit 2,101,823 test 1,585,912
+[    340s]   lightgbm L1 trial 00: RMSE 75.638 MAE 23.529 (37s, trees 122)
+[    393s]   lightgbm L1 trial 02: RMSE 75.605 MAE 23.533 (53s, trees 26)
