@@ -1,14 +1,13 @@
-set,option,flight_date,weekday,period,origin,destination,airline,carrier,flight_number,departs,arrives,on_time_pct,on_time_flights,p_ml,ml_label,on_time_pick
-1,A,2026-06-22,"Monday, June 22",before 12:00,ATW,DTW,SkyWest,OO,4176,07:00,09:25,80,29,0.084,True,False
-1,B,2026-06-22,"Monday, June 22",before 12:00,ATW,DTW,SkyWest,OO,4440,11:09,13:30,83,30,0.0961,False,True
-2,A,2026-06-23,"Tuesday, June 23",before 12:00,LAS,DTW,Delta,DL,864,05:50,12:47,97,30,0.0618,True,True
-2,B,2026-06-23,"Tuesday, June 23",before 12:00,LAS,DTW,Delta,DL,470,09:59,17:01,87,30,0.0752,False,False
-2,C,2026-06-23,"Tuesday, June 23",before 12:00,LAS,DTW,Delta,DL,334,11:27,18:28,87,30,0.0842,False,False
-3,A,2026-06-24,"Wednesday, June 24",before 12:00,ATL,MKE,Delta,DL,2999,08:04,09:02,81,25,0.0586,True,False
-3,B,2026-06-24,"Wednesday, June 24",before 12:00,ATL,MKE,Delta,DL,1151,10:50,11:51,95,20,0.0651,False,True
-4,A,2026-06-25,"Thursday, June 25",before 12:00,ICT,ATL,Delta,DL,2216,05:43,09:00,90,28,0.0629,True,True
-4,B,2026-06-25,"Thursday, June 25",before 12:00,ICT,ATL,Delta,DL,1637,11:12,14:24,83,29,0.078,False,False
-5,A,2026-06-26,"Friday, June 26",at 17:00 or later,SLC,ATL,Delta,DL,905,17:55,23:48,90,30,0.1045,False,False
-5,B,2026-06-26,"Friday, June 26",at 17:00 or later,SLC,ATL,Delta,DL,912,23:35,05:15,90,29,0.0846,True,True
-6,A,2026-06-28,"Sunday, June 28",before 12:00,SLC,DTW,Delta,DL,2289,06:00,11:23,97,30,0.058,True,True
-6,B,2026-06-28,"Sunday, June 28",before 12:00,SLC,DTW,Delta,DL,2236,09:45,15:14,97,30,0.0696,False,False
+set,option,quarter,flight_date,weekday,period,origin,destination,airline,carrier,flight_number,departs,arrives,on_time_pct,on_time_flights,p_ml,ml_label,on_time_pick
+1,A,2025Q4,2025-12-29,"Monday, December 29",between 12:00 and 16:59,SAF,DFW,SkyWest,OO,6447,12:54,15:45,80,29,0.1255,True,True
+1,B,2025Q4,2025-12-29,"Monday, December 29",between 12:00 and 16:59,SAF,DFW,SkyWest,OO,6496,16:43,19:39,57,29,0.1813,False,False
+2,A,2026Q2,2026-04-02,"Thursday, April 2",before 12:00,BIS,DEN,SkyWest,OO,4738,06:00,06:55,83,29,0.0875,True,True
+2,B,2026Q2,2026-04-02,"Thursday, April 2",before 12:00,BIS,DEN,SkyWest,OO,4710,09:00,09:55,80,29,0.1042,False,False
+3,A,2024Q3,2024-08-17,"Saturday, August 17",at 17:00 or later,ATL,OKC,Delta,DL,2862,17:45,18:54,83,30,0.0779,True,False
+3,B,2024Q3,2024-08-17,"Saturday, August 17",at 17:00 or later,ATL,OKC,Delta,DL,2423,22:50,23:57,92,26,0.08,False,True
+4,A,2025Q3,2025-09-25,"Thursday, September 25",at 17:00 or later,LAX,TUS,SkyWest,OO,3846,19:00,20:33,90,30,0.0667,False,True
+4,B,2025Q3,2025-09-25,"Thursday, September 25",at 17:00 or later,LAX,TUS,SkyWest,OO,6315,19:57,21:27,83,30,0.0624,True,False
+5,A,2025Q2,2025-06-07,"Saturday, June 7",before 12:00,RNO,LAX,SkyWest,OO,4106,07:30,09:12,77,29,0.0427,False,False
+5,B,2025Q2,2025-06-07,"Saturday, June 7",before 12:00,RNO,LAX,SkyWest,OO,5621,07:50,09:40,80,28,0.0405,True,True
+6,A,2024Q1,2024-02-11,"Sunday, February 11",at 17:00 or later,BOS,SJU,JetBlue,B6,561,20:55,01:49,70,30,0.1929,True,True
+6,B,2024Q1,2024-02-11,"Sunday, February 11",at 17:00 or later,BOS,SJU,Spirit,NK,2324,21:55,03:00,67,21,0.1941,False,False

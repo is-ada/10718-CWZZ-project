@@ -1,11 +1,11 @@
 {
   "reference": {
-    "label": 0.0,
-    "on_time_pick": 0.0,
-    "earliest": 0.0,
-    "random": 2.1666666666666665,
-    "sets_on_time_pct_equal": 2,
-    "sets_with_regret": 1,
+    "label": 57.833333333333336,
+    "on_time_pick": 67.0,
+    "earliest": 40.5,
+    "random": 37.0,
+    "sets_on_time_pct_equal": 0,
+    "sets_with_regret": 6,
     "sets": 6
   }
 }

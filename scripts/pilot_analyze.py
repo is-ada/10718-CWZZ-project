@@ -5,16 +5,19 @@
 answers.csv: participant, set, choice (A-D), reason (optional), one row per participant and set;
 assignment.csv: participant, arm; post.csv (optional): participant, looked_up, knew, minutes, trust. All three
 are written by scripts/pilot_collect.py from the web app's responses.
-Prints per-participant and per-arm results and writes results.json. The p-value is the exact
-two-sided randomization test over every 2:2 assignment of the four participants.
+Prints per-participant and per-arm results and writes results.json. The p-value is the two-sided
+randomization test that re-draws the assignment as the web app did: within each block of four slots
+(exact over every arrangement when there are at most 200,000, else 100,000 random ones).
 """
 from __future__ import annotations
 
 import itertools
 import json
+import math
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 PILOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "results/ml_v2/pilot"
@@ -32,12 +35,47 @@ def reference(sets, outcomes):
             "sets_with_regret": int(g.regret_minutes.max().gt(0).sum()), "sets": int(g.ngroups)}
 
 
+def block_of(participants, arms_frame):
+    """Block of four slots each participant was assigned in (one block if slots are unknown)."""
+    if "slot" not in arms_frame:
+        return pd.Series(0, index=participants)
+    return ((arms_frame.loc[participants, "slot"].astype(int) - 1) // 4).set_axis(participants)
+
+
+def randomization_p(regret, is_ml, block, observed, exact_limit=200_000, draws=100_000, seed=718):
+    """Share of within-block re-assignments whose ML-minus-control difference is at least as large."""
+    groups = [(np.flatnonzero(block.values == b), int(is_ml.values[block.values == b].sum())) for b in block.unique()]
+    total = math.prod(math.comb(len(idx), m) for idx, m in groups)
+    y = regret.to_numpy(float)
+
+    def stat(mask):
+        return y[mask].mean() - y[~mask].mean()
+
+    stats = []
+    if total <= exact_limit:
+        for combo in itertools.product(*[itertools.combinations(idx, m) for idx, m in groups]):
+            mask = np.zeros(len(y), bool)
+            for c in combo:
+                mask[list(c)] = True
+            stats.append(stat(mask))
+    else:
+        rng = np.random.default_rng(seed)
+        for _ in range(draws):
+            mask = np.zeros(len(y), bool)
+            for idx, m in groups:
+                mask[rng.choice(idx, m, replace=False)] = True
+            stats.append(stat(mask))
+    stats = np.asarray(stats)
+    return float(np.mean(np.abs(stats) >= abs(observed) - 1e-9)), int(len(stats))
+
+
 def main():
     sets, outcomes = pd.read_csv(PILOT / "sets.csv"), pd.read_csv(PILOT / "outcomes.csv")
     out = {"reference": reference(sets, outcomes)}
     path = PILOT / "answers.csv"
     if path.exists():
-        arms = pd.read_csv(PILOT / "assignment.csv").set_index("participant").arm
+        arms_frame = pd.read_csv(PILOT / "assignment.csv").set_index("participant")
+        arms = arms_frame.arm
         a = pd.read_csv(path, dtype={"choice": str})
         a["choice"] = a.choice.str.strip().str.upper()
         a = a.merge(sets[["set", "option", "ml_label"]], left_on=["set", "choice"], right_on=["set", "option"],
@@ -52,14 +90,9 @@ def main():
         if set(per.index) == set(arms.index) and set(arms) == {"ml", "control"}:
             means = per.groupby("arm").regret.mean()
             diff = means["ml"] - means["control"]
-            n_ml = int((arms == "ml").sum())
-            stats = []
-            for ml in itertools.combinations(per.index, n_ml):
-                mask = per.index.isin(ml)
-                stats.append(per.regret[mask].mean() - per.regret[~mask].mean())
-            p = sum(abs(s) >= abs(diff) - 1e-9 for s in stats) / len(stats)
+            p, n_draws = randomization_p(per.regret, per.arm == "ml", block_of(per.index, arms_frame), diff)
             out.update({"regret_ml": float(means["ml"]), "regret_control": float(means["control"]),
-                        "difference": float(diff), "exact_p_two_sided": p,
+                        "difference": float(diff), "randomization_p_two_sided": p, "assignments_compared": n_draws,
                         "uptake_ml": float(a[a.arm == "ml"].ml_label.mean()),
                         "would_be_label_control": float(a[a.arm == "control"].ml_label.mean())})
         else:
