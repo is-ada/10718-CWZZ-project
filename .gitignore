@@ -35,3 +35,5 @@ results/ml_v2/travel_minutes/matrix/*.tmp
 results/ml_v2/superseded_uncapped/**/*_units.parquet
 results/ml_v2/superseded_uncapped/**/*.lock
 results/ml_v2/field_power/*.parquet
+results/ml_v2/pilot/site/
+results/ml_v2/pilot/site_links.csv
