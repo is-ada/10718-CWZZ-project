@@ -91,6 +91,7 @@ def main(paths: list[str], folder: Path = PILOT):
                             "reason": c.get("reasons", {}).get(str(s), "")})
         post.append({"participant": pid, "arm": arm, "looked_up": c.get("looked_up"), "knew": c.get("knew"),
                      "minutes": round(c["seconds"] / 60, 1), "trust": c.get("trust"),
+                     "label_reason": c.get("label_reason", ""),
                      "finished_at": c.get("finished_at")})
         arms.append({"participant": pid, "slot": slot, "arm": arm})
     if not answers:

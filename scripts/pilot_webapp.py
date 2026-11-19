@@ -34,16 +34,22 @@ ROOT = Path(__file__).resolve().parents[1]
 PILOT = ROOT / "results/ml_v2/pilot"
 OUT = PILOT / "webapp"
 STUDY = "flight-choice-pilot-2026"
-LABEL = "Lowest chance of cancellation or 1-hour delay"
-BLOCKS = 10  # 40 slots; later entrants get a coin flip
-AIRPORTS = {"ATL": "Atlanta", "ATW": "Appleton", "BWI": "Baltimore", "DCA": "Washington Reagan", "DEN": "Denver",
-            "DTW": "Detroit", "FLL": "Fort Lauderdale", "ICT": "Wichita", "IND": "Indianapolis", "LAS": "Las Vegas",
-            "MKE": "Milwaukee", "MSP": "Minneapolis", "PHL": "Philadelphia", "PIT": "Pittsburgh",
-            "RDU": "Raleigh-Durham", "SLC": "Salt Lake City", "STL": "St. Louis", "TPA": "Tampa"}
+LABEL = "Lowest predicted disruption risk among these flights"  # Part 2 wording
+BLOCKS = 25  # 100 slots in balanced blocks; later entrants get a coin flip
+AIRPORTS = {"ATL": "Atlanta", "ATW": "Appleton", "BOS": "Boston", "BWI": "Baltimore", "CLT": "Charlotte",
+            "DCA": "Washington Reagan", "DEN": "Denver", "DFW": "Dallas/Fort Worth", "DTW": "Detroit",
+            "EWR": "Newark", "FLL": "Fort Lauderdale", "HNL": "Honolulu", "HPN": "White Plains", "IAD": "Washington Dulles",
+            "IAH": "Houston", "ICT": "Wichita", "IND": "Indianapolis", "JFK": "New York JFK", "LAS": "Las Vegas",
+            "LAX": "Los Angeles", "LGA": "New York LaGuardia", "MCO": "Orlando", "MDW": "Chicago Midway", "MIA": "Miami",
+            "MKE": "Milwaukee", "MSP": "Minneapolis", "ORD": "Chicago O'Hare", "PHL": "Philadelphia", "PHX": "Phoenix",
+            "PIT": "Pittsburgh", "RDU": "Raleigh-Durham", "SAN": "San Diego", "SEA": "Seattle", "SFO": "San Francisco",
+            "SLC": "Salt Lake City", "STL": "St. Louis", "TPA": "Tampa", "SAF": "Santa Fe", "BIS": "Bismarck",
+            "OKC": "Oklahoma City", "TUS": "Tucson", "RNO": "Reno", "SJU": "San Juan"}
 ML_BLOCK = re.compile(r"/\*ML\{\*/(.*?)/\*\}ML\*/", re.S)
 # "label" alone is fine (HTML <label> elements); these are not.
 CONTROL_FORBIDDEN = ["label_text", "o.label", "the label", "trust", "tag", "SHIELD", "cancel", "delay", "p_ml",
-                     "ml_label", "control", "model", "score", "ML{", "}ML", "lowest"]
+                     "ml_label", "control", "model", "score", "ML{", "}ML", "lowest", "predicted", "disruption",
+                     "risk"]
 
 
 def trips(sets: pd.DataFrame, ml: bool) -> list[dict]:
@@ -69,16 +75,14 @@ def trips(sets: pd.DataFrame, ml: bool) -> list[dict]:
 
 
 def load_secrets() -> dict:
+    """The allocation list and preview key, made once; later builds only append blocks."""
     path = OUT / "secrets.json"
-    if path.exists():
-        return json.loads(path.read_text())
+    s = json.loads(path.read_text()) if path.exists() else {"sequence": [], "preview_key": secrets.token_hex(8)}
     rng = secrets.SystemRandom()
-    sequence = []
-    for _ in range(BLOCKS):
+    while len(s["sequence"]) < 4 * BLOCKS:
         block = ["ml", "ml", "control", "control"]
         rng.shuffle(block)
-        sequence += block
-    s = {"sequence": sequence, "preview_key": secrets.token_hex(8)}
+        s["sequence"] += block
     path.write_text(json.dumps(s, indent=1))
     return s
 
@@ -101,7 +105,7 @@ def main():
     ml = ML_BLOCK.sub(r"\1", FORM_JS)
     assert "label_text" in ml and "trust" in ml and LABEL not in ml
     header = (["submitted_at", "slot", "arm", "token"] + [f"set_{t['set']}" for t in t_ml]
-              + ["looked_up", "knew", "trust", "seconds", "reasons", "trip_seconds", "code"])
+              + ["looked_up", "knew", "trust", "label_reason", "seconds", "reasons", "trip_seconds", "code"])
     code = CODE_GS
     for k, v in {"__RESPONSE_HEADER__": js(header), "__STUDY__": js(STUDY), "__SEQUENCE__": js(sec["sequence"]), "__PREVIEW_KEY__": js(sec["preview_key"]),
                  "__LABEL__": js(LABEL), "__TRIPS_ML__": js(t_ml), "__TRIPS_CONTROL__": js(t_control),
@@ -191,7 +195,9 @@ function submit(token, code) {
   if (yesno.indexOf(c.looked_up) < 0 || yesno.indexOf(c.knew) < 0) throw new Error("bad answer");
   var trust = a.arm === "ml" ? c.trust : undefined;
   if (a.arm === "ml" && [1, 2, 3, 4, 5].indexOf(trust) < 0) throw new Error("bad answer");
-  row.push(c.looked_up, c.knew, trust === undefined ? "" : trust, Math.max(0, Math.round(Number(c.seconds) || 0)),
+  var labelReason = a.arm === "ml" && c.label_reason ? JSON.stringify(String(c.label_reason).slice(0, 300)) : "";
+  row.push(c.looked_up, c.knew, trust === undefined ? "" : trust, labelReason,
+           Math.max(0, Math.round(Number(c.seconds) || 0)),
            JSON.stringify(c.reasons || {}), JSON.stringify(c.trip_seconds || {}), code);
   return withLock_(function () {
     if (!a.preview && submitted_(token)) return "ok";  // a resend after a lost reply
@@ -507,7 +513,10 @@ FORM_JS = r"""(function () {
         YESNO) +
       question("knew", "Did you know what this study is testing before you started?", YESNO) +
       /*ML{*/question("trust", "How much do you trust the label “" + esc(D.label_text) +
-        "”? (1 = not at all, 5 = completely)", [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]]) + /*}ML*/
+        "”? (1 = not at all, 5 = completely)", [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"]]) +
+      '<label class="field" for="label_reason">If you did not choose the labeled flight in some trips, what was ' +
+      'the main reason? (optional)</label><input type="text" id="label_reason" maxlength="300" autocomplete="off" ' +
+      'value="' + esc(S.post.label_reason || "") + '">' + /*}ML*/
       nav(true, "Finish", ready());
     Array.prototype.forEach.call(app.querySelectorAll("fieldset.q input"), function (el) {
       el.onchange = function () {
@@ -519,6 +528,7 @@ FORM_JS = r"""(function () {
         save();
       };
     });
+    /*ML{*/document.getElementById("label_reason").oninput = function () { S.post.label_reason = this.value; save(); };/*}ML*/
     document.getElementById("back").onclick = function () { go(N); };
     document.getElementById("next").onclick = function () {
       if (!ready()) return;
@@ -538,7 +548,8 @@ FORM_JS = r"""(function () {
       looked_up: S.post.looked_up, knew: S.post.knew,
       seconds: Math.round((S.finished - S.started) / 1000), trip_seconds: S.trip_seconds,
       finished_at: new Date(S.finished).toISOString()};
-    /*ML{*/out.trust = S.post.trust;/*}ML*/
+    /*ML{*/out.trust = S.post.trust;
+    if (S.post.label_reason && S.post.label_reason.trim()) out.label_reason = S.post.label_reason.trim();/*}ML*/
     // ASCII only, so chat apps that curl quotes or change encodings cannot break the backup code.
     return JSON.stringify(out).replace(/[\u007f-￿]/g, function (c) {
       return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4);
