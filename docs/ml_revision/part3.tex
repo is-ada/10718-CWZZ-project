@@ -1,5 +1,6 @@
-% Part 3: pilot. Materials: scripts/pilot_build.py -> results/ml_v2/pilot/; analysis:
-% scripts/pilot_analyze.py. Red \XX{} fields are filled from results.json after the participants answer.
+% Part 3: pilot. Materials: scripts/pilot_build.py -> results/ml_v2/pilot/; web form: scripts/pilot_site.py;
+% answer codes: scripts/pilot_collect.py; analysis: scripts/pilot_analyze.py. Red \XX{} fields are filled from
+% results.json after the participants answer.
 The pilot is the smallest version of the Part~2 design that runs end to end: four participants, six
 choice sets, and flights that have already operated, so regret can be scored as soon as the
 participants answer. \Cref{tab:pilot} lists every component of the design and how the pilot runs it.
@@ -20,8 +21,8 @@ participants answer. \Cref{tab:pilot} lists every component of the design and ho
     Participants & 6,300 per arm, online panel & 4 \\
     \rowcolor[HTML]{EFEFEF}
     Assignment & Seeded permutation, blocks of 4 & The same: one block, 2 per arm \\
-    Arms & Control list vs.\ list with the model's label & The same; two forms that differ only in the
-      label \\
+    Arms & Control list vs.\ list with the model's label & The same; two versions of a web page that
+      differ only in the label \\
     \rowcolor[HTML]{EFEFEF}
     Choices & 20 per participant, with fares & 6 per participant, fares said to be equal \\
     Primary outcome & Minutes regret from BTS & The same \\
@@ -36,16 +37,20 @@ participants answer. \Cref{tab:pilot} lists every component of the design and ho
 as in Part~1, from data published 120 days before the quarter, so its label is the one deployment
 would have shown 30 days ahead. It draws six choice sets with a fixed seed: same route, date and
 departure period, two to four nonstop options, outcomes known. (2)~It assigns the four participants
-2:2 with a seeded permutation. (3)~Each participant gets a form with airline, flight number, times and
-the published on-time percentage, plus the label in the ML arm, and picks a flight in each set.
-(4)~The script scores every choice's regret from BTS and runs the analysis. (5)~We record how long each
-step took.
+2:2 with a seeded permutation. (3)~Each participant opens a personal link to a static web page with
+airline, flight number, times and the published on-time percentage, plus the label in the ML arm, and
+picks a flight in each set. The page times each set and ends with an answer code that the participant
+sends back. (4)~A script reads the codes, scores every choice's regret from BTS and runs the analysis.
+(5)~We record how long each step took.
 
 \textbf{Deviations and why.} The flights are from June 2026, not 30 days ahead, so regret can be scored
 within the deadline. Participants could in principle look up what happened. The form asks them not to
 and asks afterwards whether they did. Fares are not available for past flights, so the form says fares
 are equal. This removes the main reason not to follow the label, so uptake is an upper bound. The
-form names the operating airline (e.g.\ PSA, not American Eagle), as BTS does.
+form names the operating airline (e.g.\ PSA, not American Eagle), as BTS does. Each page contains
+only what its participant sees: control pages carry no label or model score, and no page contains
+outcomes. Anyone with access to our repository could still open both versions, so the last question
+also asks whether participants looked at the project's files.
 
 \textbf{What the pilot can show.} With two participants per arm and six sets, the smallest detectable
 regret effect is 61 minutes per choice, and uptake is detectable only if almost everyone follows the

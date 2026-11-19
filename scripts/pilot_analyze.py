@@ -46,23 +46,28 @@ def main():
         a["arm"] = a.participant.map(arms)
         per = a.groupby("participant").agg(arm=("arm", "first"), choices=("regret_minutes", "count"),
                                            regret=("regret_minutes", "mean"), took_label=("ml_label", "mean"))
-        means = per.groupby("arm").regret.mean()
-        diff = means.get("ml") - means.get("control")
-        stats = []
-        for ml in itertools.combinations(per.index, 2):
-            mask = per.index.isin(ml)
-            stats.append(per.regret[mask].mean() - per.regret[~mask].mean())
-        p = sum(abs(s) >= abs(diff) - 1e-9 for s in stats) / len(stats)
         out.update({"answered_choices": int(a.regret_minutes.notna().sum()), "unmatched_answers": int(missing),
-                    "regret_ml": float(means.get("ml")), "regret_control": float(means.get("control")),
-                    "difference": float(diff), "exact_p_two_sided": p,
-                    "uptake_ml": float(a[a.arm == "ml"].ml_label.mean()),
-                    "would_be_label_control": float(a[a.arm == "control"].ml_label.mean()),
                     "participants": per.reset_index().to_dict("records")})
+        if set(per.index) == set(arms.index):
+            means = per.groupby("arm").regret.mean()
+            diff = means["ml"] - means["control"]
+            n_ml = int((arms == "ml").sum())
+            stats = []
+            for ml in itertools.combinations(per.index, n_ml):
+                mask = per.index.isin(ml)
+                stats.append(per.regret[mask].mean() - per.regret[~mask].mean())
+            p = sum(abs(s) >= abs(diff) - 1e-9 for s in stats) / len(stats)
+            out.update({"regret_ml": float(means["ml"]), "regret_control": float(means["control"]),
+                        "difference": float(diff), "exact_p_two_sided": p,
+                        "uptake_ml": float(a[a.arm == "ml"].ml_label.mean()),
+                        "would_be_label_control": float(a[a.arm == "control"].ml_label.mean())})
+        else:
+            out["note"] = f"incomplete: answers from {sorted(per.index)} of {sorted(arms.index)}; no arm comparison"
         print(per.to_string())
     post = PILOT / "post.csv"
     if post.exists():
-        out["post"] = pd.read_csv(post).to_dict("records")
+        p = pd.read_csv(post)
+        out["post"] = p.astype(object).where(p.notna(), None).to_dict("records")
     (PILOT / "results.json").write_text(json.dumps(out, indent=2, default=str))
     print(json.dumps({k: v for k, v in out.items() if k != "participants"}, indent=2, default=str))
 
