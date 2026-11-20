@@ -1,13 +1,14 @@
 """Part 3 pilot analysis: regret and label uptake from the participants' answers.
 
-    python scripts/pilot_analyze.py [folder]   # default results/ml_v2/pilot; reads answers.csv there
+    python scripts/pilot_analyze.py [folder] [--one-block]   # default results/ml_v2/pilot; reads answers.csv
 
 answers.csv: participant, set, choice (A-D), reason (optional), one row per participant and set;
 assignment.csv: participant, arm; post.csv (optional): participant, looked_up, knew, minutes, trust. All three
 are written by scripts/pilot_collect.py from the web app's responses.
 Prints per-participant and per-arm results and writes results.json. The p-value is the two-sided
 randomization test that re-draws the assignment as the web app did: within each block of four slots
-(exact over every arrangement when there are at most 200,000, else 100,000 random ones).
+(exact over every arrangement when there are at most 200,000, else 100,000 random ones). --one-block treats
+everyone who answered as one block (the four-person pilot as reported: 6 possible assignments).
 """
 from __future__ import annotations
 
@@ -20,7 +21,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-PILOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "results/ml_v2/pilot"
+ARGS = [a for a in sys.argv[1:] if a != "--one-block"]
+ONE_BLOCK = "--one-block" in sys.argv[1:]
+PILOT = Path(ARGS[0]) if ARGS else Path(__file__).resolve().parents[1] / "results/ml_v2/pilot"
 
 
 def reference(sets, outcomes):
@@ -37,7 +40,7 @@ def reference(sets, outcomes):
 
 def block_of(participants, arms_frame):
     """Block of four slots each participant was assigned in (one block if slots are unknown)."""
-    if "slot" not in arms_frame:
+    if ONE_BLOCK or "slot" not in arms_frame:
         return pd.Series(0, index=participants)
     return ((arms_frame.loc[participants, "slot"].astype(int) - 1) // 4).set_axis(participants)
 
@@ -80,7 +83,9 @@ def main():
         a["choice"] = a.choice.str.strip().str.upper()
         a = a.merge(sets[["set", "option", "ml_label"]], left_on=["set", "choice"], right_on=["set", "option"],
                     how="left", validate="many_to_one")
-        a = a.merge(outcomes[["set", "option", "regret_minutes"]], on=["set", "option"], how="left")
+        outcomes = outcomes.assign(disrupted=outcomes.cancelled | outcomes.diverted
+                                   | outcomes.arrival_delay_minutes.ge(60))  # Part 2's disruption
+        a = a.merge(outcomes[["set", "option", "regret_minutes", "disrupted"]], on=["set", "option"], how="left")
         missing = a.regret_minutes.isna().sum()
         a["arm"] = a.participant.map(arms)
         per = a.groupby("participant").agg(arm=("arm", "first"), choices=("regret_minutes", "count"),
@@ -94,7 +99,10 @@ def main():
             out.update({"regret_ml": float(means["ml"]), "regret_control": float(means["control"]),
                         "difference": float(diff), "randomization_p_two_sided": p, "assignments_compared": n_draws,
                         "uptake_ml": float(a[a.arm == "ml"].ml_label.mean()),
-                        "would_be_label_control": float(a[a.arm == "control"].ml_label.mean())})
+                        "would_be_label_control": float(a[a.arm == "control"].ml_label.mean()),
+                        "choices_by_arm": a.groupby("arm").regret_minutes.count().astype(int).to_dict(),
+                        "labeled_chosen_by_arm": a.groupby("arm").ml_label.sum().astype(int).to_dict(),
+                        "disrupted_chosen_by_arm": a.groupby("arm").disrupted.sum().astype(int).to_dict()})
         else:
             out["note"] = f"incomplete: answers from {sorted(per.index)} of {sorted(arms.index)}; no arm comparison"
         print(per.to_string())

@@ -38,3 +38,4 @@ results/ml_v2/field_power/*.parquet
 results/ml_v2/pilot/site/
 results/ml_v2/pilot/site_links.csv
 results/ml_v2/pilot/webapp/
+results/ml_v2/pilot/label_pool_cache/
