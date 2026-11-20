@@ -7,5 +7,98 @@
     "sets_on_time_pct_equal": 0,
     "sets_with_regret": 6,
     "sets": 6
-  }
+  },
+  "answered_choices": 24,
+  "unmatched_answers": 0,
+  "participants": [
+    {
+      "participant": "S1",
+      "arm": "ml",
+      "choices": 6,
+      "regret": 54.833333333333336,
+      "took_label": 0.8333333333333334
+    },
+    {
+      "participant": "S3",
+      "arm": "control",
+      "choices": 6,
+      "regret": 7.0,
+      "took_label": 0.3333333333333333
+    },
+    {
+      "participant": "S4",
+      "arm": "ml",
+      "choices": 6,
+      "regret": 61.333333333333336,
+      "took_label": 0.6666666666666666
+    },
+    {
+      "participant": "S5",
+      "arm": "control",
+      "choices": 6,
+      "regret": 64.0,
+      "took_label": 0.5
+    }
+  ],
+  "regret_ml": 58.083333333333336,
+  "regret_control": 35.5,
+  "difference": 22.583333333333336,
+  "randomization_p_two_sided": 1.0,
+  "assignments_compared": 6,
+  "uptake_ml": 0.75,
+  "would_be_label_control": 0.4166666666666667,
+  "choices_by_arm": {
+    "control": 12,
+    "ml": 12
+  },
+  "labeled_chosen_by_arm": {
+    "control": 5,
+    "ml": 9
+  },
+  "disrupted_chosen_by_arm": {
+    "control": 3,
+    "ml": 5
+  },
+  "post": [
+    {
+      "participant": "S1",
+      "arm": "ml",
+      "looked_up": "no",
+      "knew": "yes",
+      "minutes": 2.9,
+      "trust": 4.0,
+      "label_reason": "time is horrible.",
+      "finished_at": "2026-11-19T07:32:46.630Z"
+    },
+    {
+      "participant": "S3",
+      "arm": "control",
+      "looked_up": "no",
+      "knew": "yes",
+      "minutes": 1.4,
+      "trust": null,
+      "label_reason": null,
+      "finished_at": "2026-11-19T18:11:18.715Z"
+    },
+    {
+      "participant": "S4",
+      "arm": "ml",
+      "looked_up": "no",
+      "knew": "yes",
+      "minutes": 2.0,
+      "trust": 4.0,
+      "label_reason": null,
+      "finished_at": "2026-11-19T19:33:42.358Z"
+    },
+    {
+      "participant": "S5",
+      "arm": "control",
+      "looked_up": "no",
+      "knew": "yes",
+      "minutes": 1.2,
+      "trust": null,
+      "label_reason": null,
+      "finished_at": "2026-11-19T22:21:43.658Z"
+    }
+  ]
 }

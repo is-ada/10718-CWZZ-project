@@ -288,7 +288,8 @@ input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:va
 border-radius:10px;padding:10px 12px}
 input[type=text]:focus,textarea:focus{outline:3px solid var(--accent);outline-offset:1px}
 .q{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
-.q legend{font-weight:600;margin-bottom:6px}
+.q legend{font-weight:600;margin-bottom:6px;float:left;width:100%}
+.q .choices{clear:both}
 .choices{display:flex;flex-wrap:wrap;gap:8px}
 .choices label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;
 padding:6px 14px;cursor:pointer}

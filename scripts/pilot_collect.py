@@ -62,6 +62,17 @@ def read_inputs(paths: list[Path]) -> tuple[dict, dict]:
                     c = json.loads(r.code)
                     if int(r.slot) > 0 and c.get("study") == STUDY and c.get("token") == r.token:
                         subs[r.token] = c
+                        # The server copies these from the code, so a difference means the sheet was corrected
+                        # later; the sheet's yes/no answers win, choices must agree.
+                        for col in ["looked_up", "knew"]:
+                            cell = getattr(r, col, None)
+                            if isinstance(cell, str) and cell in ("yes", "no") and cell != c.get(col):
+                                print(f"slot {r.slot}: {col}={cell!r} from the sheet (submitted {c.get(col)!r})")
+                                c[col] = cell
+                        for k, v in c.get("choices", {}).items():
+                            cell = getattr(r, f"set_{k}", None)
+                            if isinstance(cell, str) and cell != v:
+                                raise SystemExit(f"slot {r.slot}: the sheet has set_{k}={cell!r} but the code has {v!r}")
             continue
         for c in codes(p.read_text(encoding="utf-8")):
             if c.get("token") in subs:

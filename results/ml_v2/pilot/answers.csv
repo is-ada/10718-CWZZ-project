@@ -1,0 +1,25 @@
+participant,set,choice,reason
+S1,1,A,
+S1,2,B,Too early for another one.
+S1,3,A,
+S1,4,B,
+S1,5,B,
+S1,6,A,
+S3,1,B,
+S3,2,B,
+S3,3,A,
+S3,4,B,
+S3,5,A,
+S3,6,B,
+S4,1,A,
+S4,2,B,Time of flight
+S4,3,A,Arrival time
+S4,4,A,
+S4,5,B,
+S4,6,A,
+S5,1,A,on-time rate
+S5,2,B,6AM is too early
+S5,3,B,on-time rate
+S5,4,A,on-time rate
+S5,5,B,on-time rate
+S5,6,A,"3AM is a little too late, 1:49AM is ok"
