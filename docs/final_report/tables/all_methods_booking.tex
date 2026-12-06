@@ -1,0 +1,21 @@
+Ours (model chosen each quarter) & 18.32 & 14.40 & 14.09 & 14.98 & 15.31 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Candidate configurations}} \\
+LightGBM trial 03 (previous final model) & 17.76 & 13.96 & 14.08 & \textbf{14.97} & 15.17 \\
+LightGBM trial 08 (our final model) & 17.70 & \textbf{13.88} & 14.09 & 14.98 & 15.31 \\
+Logistic regression, all inputs ($C=10$) & \textbf{17.52} & 14.57 & 14.34 & 15.04 & \textbf{15.10} \\
+LightGBM Tweedie, trial 06 & 18.32 & 14.35 & 14.16 & 15.05 & 15.28 \\
+Random forest (500 rows per leaf, 10\% of inputs per split) & 17.72 & 14.22 & 14.04 & 15.11 & 15.32 \\
+LightGBM Tweedie, default settings & 18.21 & 14.07 & 14.20 & 15.14 & 15.40 \\
+LightGBM trial 16 & 18.63 & 14.14 & 13.97 & 15.22 & 15.55 \\
+LightGBM, default settings & 18.03 & 14.15 & 14.19 & 15.25 & 15.41 \\
+LightGBM trial 07 & 18.55 & 14.10 & \textbf{13.84} & 15.27 & 15.51 \\
+MLP (128, 64) & 17.87 & 14.43 & 14.37 & 15.51 & 15.69 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Baselines}} \\
+Logistic regression, expected minutes & 18.53 & 15.12 & 15.22 & 16.15 & 16.52 \\
+Earliest departure & 18.62 & 15.01 & 15.16 & 16.16 & 16.51 \\
+Logistic regression (best baseline) & 18.51 & 14.93 & 15.11 & 16.19 & 16.59 \\
+Highest on-time rate (current practice) & 18.51 & 15.16 & 15.49 & 16.40 & 16.64 \\
+Lowest historical average delay & 18.52 & 15.04 & 15.45 & 16.42 & 16.53 \\
+Lowest disruption frequency & 18.60 & 15.21 & 15.52 & 16.50 & 16.57 \\

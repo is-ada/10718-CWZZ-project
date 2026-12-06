@@ -1,0 +1,123 @@
+% !TeX program = pdflatex
+% Final project report (10-718, due Dec 8). Under 10 pages + appendices.
+% Build locally: cd docs/final_report && latexmk -pdf main.tex      (Overleaf: upload final_report_overleaf.zip)
+% One file per section in sections/, so teammates can edit in parallel. Numbers come from results/ml_v2
+% (see the Code and Reproduction appendix, app:code, for the script behind each table and figure); please do not edit numbers by hand.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage[preprint]{icml2026}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage{etoolbox}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+
+\makeatletter
+\let\icmlcorrespondingauthor@text\@empty
+\patchcmd{\printAffiliationsAndNotice}
+  {{ }Correspondence to: \icmlcorrespondingauthor@text.}{}{}
+  {\PackageError{final-report}{Could not omit the empty contact line}{}}
+\makeatother
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Tables: a 95% interval, in gray.
+\newcommand{\ci}[2]{\textcolor{black!55}{[#1, #2]}}
+% Estimate and interval in one right-aligned cell (the interval in a box of fixed width \ciw, set per table);
+% \ens{est}: an estimate with no interval, aligned with the ones that have one.
+\newlength{\ciw}
+\newcommand{\eci}[3]{#1\hspace{4pt}\makebox[\ciw][l]{\ci{#2}{#3}}}
+\newcommand{\ens}[1]{#1\hspace{4pt}\makebox[\ciw]{}}
+% Text tables: a light rule between rows.
+\newcommand{\rowsep}{\arrayrulecolor{black!25}\specialrule{0.4pt}{1.5pt}{1.5pt}\arrayrulecolor{black}}
+\newcommand{\XX}[1]{\textcolor{red}{\textbf{#1}}}  % marks text a teammate still has to check
+\newcommand{\repo}{\url{https://github.com/is-ada/10718-CWZZ-project}}
+\setlist{leftmargin=1.2em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\setcounter{dbltopnumber}{3}
+
+\icmltitlerunning{Weather-Aware Flight Delay Prediction: Final Report}
+\begin{document}
+\raggedbottom
+\twocolumn[
+  \icmltitle{Weather-Aware Flight Delay Prediction:\\Final Report}
+  \begin{icmlauthorlist}
+    \icmlauthor{Ada Chen}{cmu}
+    \icmlauthor{Frank Wu}{cmu}
+    \icmlauthor{Oliver Zhang}{cmu}
+    \icmlauthor{Tianjie Zhang}{cmu}
+  \end{icmlauthorlist}
+  \icmlaffiliation{cmu}{Carnegie Mellon University, Pittsburgh, Pennsylvania, USA}
+  \icmlkeywords{flight delay prediction, temporal shift, regret, field evaluation}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\input{sections/00_abstract}
+\input{sections/01_revisions}
+
+\section{Problem and Scope}
+\label{sec:problem}
+\input{sections/02_problem}
+
+\section{The Evaluation Chain}
+\label{sec:chain}
+\input{sections/03_evaluation}
+
+\section{What We Built and the Model Comparison}
+\label{sec:built}
+\input{sections/04_models}
+
+\section{Module 2: Distribution and Temporal Shift}
+\label{sec:shift}
+\input{sections/05_temporal}
+
+\section{Field Evaluation: Design and Pilot}
+\label{sec:field}
+\input{sections/06_field}
+
+\section{Recommendations, Limitations, and Next Steps}
+\label{sec:recommend}
+\input{sections/07_recommendations}
+
+\begin{thebibliography}{9}
+\bibitem[Barnhart et al.(2015)]{barnhart2015}
+Barnhart, C., Fearing, D., Vanderboll, A., Vaze, V., and Yan, C.
+\newblock Analysis of passenger delays and the tarmac delay rule.
+\newblock NEXTOR Research Symposium, May 2015.
+\newblock \url{https://nextor.umd.edu/files/2019/02/2015_NRS_Barnhart-2dwakqp.pdf}.
+
+\bibitem[Bureau of Transportation Statistics(2026)]{bts}
+Bureau of Transportation Statistics.
+\newblock Reporting Carrier On-Time Performance, January 2016--June 2026.
+\newblock \url{https://transtats.bts.gov/}.
+
+\bibitem[Center for Data Science and Public Policy(2024)]{triage}
+Center for Data Science and Public Policy.
+\newblock Triage: temporal cross-validation and model selection (audition).
+\newblock \url{https://dssg.github.io/triage/dirtyduck/triage_intro/}.
+
+\bibitem[Kantor et al.(2023)]{lcd}
+Kantor, D., Casey, N.~W., Menne, M.~J., and Buddenberg, A.
+\newblock Local Climatological Data (LCD), Version 2.
+\newblock NOAA National Centers for Environmental Information, 2023.
+\newblock \url{https://doi.org/10.25921/96dw-mb77}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\onecolumn
+\input{sections/08_appendix}
+
+\end{document}

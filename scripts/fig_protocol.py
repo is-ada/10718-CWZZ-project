@@ -6,7 +6,8 @@ Two panels on one calendar axis:
       validation-quarter models and the 2025Q1 test model, with the size of each set.
 All dates and flight counts come from flight_delay.rolling and run_ml. Called by analyze_backtest.py.
 
-    python scripts/fig_protocol.py [--check]   # writes the PDF (and a PNG next to it with --check)
+    python scripts/fig_protocol.py [--check] [--out PATH] [--no-footnote]   # writes the PDF (and a PNG next to it with --check)
+    # the final report uses --no-footnote; its caption says what the footnote said
 """
 import json
 import sys
@@ -93,12 +94,12 @@ def fold_info(q):
     )
 
 
-def draw(path_pdf, path_png=None, check=False):
+def draw(path_pdf, path_png=None, check=False, footnote=True):
     with plt.rc_context(RC):
-        _draw(path_pdf, path_png, check)
+        _draw(path_pdf, path_png, check, footnote)
 
 
-def _draw(path_pdf, path_png, check):
+def _draw(path_pdf, path_png, check, footnote=True):
     N_CONFIGS, n_booking, windows = n_configs()
     val_qs = R.labeled_by(HORIZON, TEST_Q)
     covid = list(rolling.COVID_QUARTERS)
@@ -132,7 +133,7 @@ def _draw(path_pdf, path_png, check):
     y_foot = ax_bot + 0.31               # first footnote line
     foot_pitch = 0.14
     n_foot = 3
-    H = y_foot + (n_foot - 1) * foot_pitch + 0.09
+    H = y_foot + (n_foot - 1) * foot_pitch + 0.09 if footnote else ax_bot + 0.24
     W = 7.0
     L, Rm = 1.10, 0.08
 
@@ -189,7 +190,7 @@ def _draw(path_pdf, path_png, check):
             text(xc, y_year, str(yv), ha="center", color="#8A8A8A", fontsize=7.7)
 
     # ================= panel (a): the role of every scored quarter =================
-    fig.text(0.1 / W, y_ta, "(a)  Which quarters are VALIDATION and which is TEST", transform=fig_x,
+    fig.text(0.1 / W, y_ta, "(a)  Which quarters are used for validation, and which is tested", transform=fig_x,
              ha="left", va="center", fontsize=FS_T, fontweight="bold", color=INK)
 
     lane_h = lane_b - lane_t
@@ -215,7 +216,7 @@ def _draw(path_pdf, path_png, check):
         else:
             v_blocks.append([s, e, 1])
     for s, e, _ in v_blocks:
-        text(mid(s, e), yc, "VALIDATION", ha="center", fontweight="bold")
+        text(mid(s, e), yc, "Validation", ha="center", fontweight="bold")
     cs, ce = qbounds(covid[0])[0], qbounds(covid[-1])[1]
     text(mid(cs, ce), yc, "COVID: not used", ha="center", bbox=dict(boxstyle="square,pad=0.2", fc="white", ec="none"))
     fig.text((L - 0.08) / W, yc, "Role of each\nscored quarter", transform=fig_x, ha="right", va="center",
@@ -229,13 +230,13 @@ def _draw(path_pdf, path_png, check):
     qrange = lambda blk: (f"{pd.Period(blk[0], 'Q')}–{(pd.Period(blk[1], 'Q') - 1)}")
     runs = ", ".join(qrange(b) for b in v_blocks).replace("2019Q1–2019Q4", "2019Q1–Q4")
     blab = text(d(v_blocks[-1][1]), y_blab,
-                f"VALIDATION: {n_val} quarters ({runs}), ~{millions(sum(n_val_rows) / n_val)} flights each, "
+                f"Validation: {n_val} quarters ({runs}), ~{millions(sum(n_val_rows) / n_val)} flights each, "
                 f"~{millions(sum(n_val_rows))} total", ha="right")
 
     # the selection rule, with its arrow down to the TEST cell
     ts, te = qbounds(TEST_Q)
-    rule = (f"{N_CONFIGS} configurations × {n_val} $\\mathbf{{VALIDATION}}$ quarters → lowest mean MAE → "
-            f"its {TEST_Q} model is $\\mathbf{{TESTED}}$")
+    rule = (f"{N_CONFIGS} configurations × {n_val} $\\mathbf{{validation}}$ quarters → lowest mean error → "
+            f"its {TEST_Q} model is $\\mathbf{{tested}}$")
     t_rule = fig.text(0.1 / W, y_rule, rule, transform=fig_x, ha="left", va="center", color=INK, zorder=4)
     fig.canvas.draw()
     x_rule_end = ax.transData.inverted().transform(t_rule.get_window_extent(r).corners()[-1])[0]
@@ -247,7 +248,7 @@ def _draw(path_pdf, path_png, check):
     us, ue = qbounds(unpub)
     x_call = d(qbounds(val_qs[-1])[0]) - 14
     elbow_left(mid(us, ue), lane_b, y_c1, x_call, f"{unpub}: outcomes not yet published ({lag}-day lag)")
-    elbow_left(mid(ts, te), lane_b, y_c2, x_call, f"TEST quarter {TEST_Q}: never used to choose",
+    elbow_left(mid(ts, te), lane_b, y_c2, x_call, f"Test quarter {TEST_Q}: never used to choose",
                fontweight="bold")
 
     # ================= panel (b): how each quarterly model is built =================
@@ -257,8 +258,8 @@ def _draw(path_pdf, path_png, check):
     fig.canvas.draw()
     kx = d(qbounds(val_qs[0])[1]) + 30
     sw_w, sw_h = 0.12 * days_per_in, 0.10
-    for label, kind in [("TRAIN", C_TRAIN), ("EARLY STOP", C_ES), ("label gap", "gap"),
-                        ("VALIDATION", C_VAL), ("TEST", C_TEST)]:
+    for label, kind in [("Training", C_TRAIN), ("Early stopping", C_ES), ("Not yet published", "gap"),
+                        ("Validation", C_VAL), ("Test", C_TEST)]:
         if kind == "gap":
             ax.add_patch(Rectangle((kx, y_tb - sw_h / 2), sw_w, sw_h, fc="white", ec=GAP_EDGE, lw=0.8,
                                    ls=(0, (2, 1.5)), zorder=3))
@@ -278,7 +279,7 @@ def _draw(path_pdf, path_png, check):
         gs, ge = k["gap"]
         ax.add_patch(Rectangle((d(gs) + 2, y - bh / 2 + 0.012), d(ge) - d(gs) - 4, bh - 0.024, fc="white",
                                ec=GAP_EDGE, lw=0.8, ls=(0, (2, 1.5)), zorder=2))
-        label = f"VALIDATION\nmodel for {q}" if role == "val" else f"TEST model\nfor {q}"
+        label = f"Validation\nmodel for {q}" if role == "val" else f"Test model\nfor {q}"
         fig.text((L - 0.08) / W, y, label, transform=row_tr, ha="right", va="center", color=INK,
                  fontweight="bold", linespacing=1.15)
         # link column: this row's scored quarter up to its own cell in the lane
@@ -290,50 +291,50 @@ def _draw(path_pdf, path_png, check):
     # row 1: earliest validation quarter, window cut at the data floor
     q, y = rows[0][0], y_r[0]
     k = info[q]
-    text(mid(*k["train"]), y, "TRAIN", ha="center", fontweight="bold")
+    text(mid(*k["train"]), y, "Training", ha="center", fontweight="bold")
     x_floor = d(floor_day)
     ax.plot([x_floor, x_floor], [y - bh / 2 - 0.035, y + below], color=INK, lw=0.9, zorder=3)
     text(x_floor + 10, y + below, f"training from {floor_day:%Y-%m-%d}", ha="left", color=INK2, bbox=WHITE)
     s, e = k["scored"]
     x_right = d(e) + 40
-    t1 = text(x_right, y, f"TRAIN: ~{millions(FIT_ROWS)} flights sampled from only {k['years']:.1f} yrs "
+    t1 = text(x_right, y, f"Training: ~{millions(FIT_ROWS)} flights sampled from only {k['years']:.1f} years "
               f"({FIT_ROWS / k['n_train']:.0%} of {millions(k['n_train'])} flights)", ha="left", bbox=WHITE)
     elbow_right(mid(s, e), y + bh / 2, y + below, x_right,
-                f"VALIDATION score: all {millions(k['n_scored'])} flights of {q}")
+                f"Validation score: all {millions(k['n_scored'])} flights of {q}")
 
     # row 2: a validation model with the full 5-year window
     q, y = rows[1][0], y_r[1]
     k = info[q]
-    text(mid(*k["train"]), y, f"TRAIN: ~{millions(FIT_ROWS)} flights sampled from {k['years']:.0f} yrs "
+    text(mid(*k["train"]), y, f"Training: ~{millions(FIT_ROWS)} flights sampled from {k['years']:.0f} years "
          f"({FIT_ROWS / k['n_train']:.0%} of {millions(k['n_train'])} flights)", ha="center")
     x_end = d(k["gap"][0]) - 20
     elbow_left(mid(*k["scored"]), y + bh / 2, y + below, x_end,
-               f"VALIDATION score: all {millions(k['n_scored'])} flights of {q}")
+               f"Validation score: all {millions(k['n_scored'])} flights of {q}")
 
     # row 3: the test model, every part labelled
     q, y = rows[2][0], y_r[2]
     k = info[q]
-    text(mid(*k["train"]), y, f"TRAIN: ~{millions(FIT_ROWS)} flights sampled from {k['years']:.0f} yrs "
+    text(mid(*k["train"]), y, f"Training: ~{millions(FIT_ROWS)} flights sampled from {k['years']:.0f} years "
          f"({FIT_ROWS / k['n_train']:.0%} of {millions(k['n_train'])} flights)", ha="center")
     x_end = d(k["es"][0]) - 20
     y0 = y + bh / 2
     elbow_left(mid(*k["es"]), y0, y + below,  x_end,
-               f"EARLY STOP (part of training): next {k['es_days']} days, all {millions(k['n_es'])} flights")
+               f"Early stopping (part of training): next {k['es_days']} days, all {millions(k['n_es'])} flights")
     elbow_left(mid(*k["gap"]), y0, y + below + step, x_end,
-               f"label gap: {k['gap_days']} days, outcomes not yet published")
+               f"Gap: {k['gap_days']} days, outcomes not yet published")
     elbow_left(mid(*k["scored"]), y0, y + below + 2 * step, x_end,
-               f"TEST score: all {millions(k['n_scored'])} flights of {q}", fontweight="bold")
+               f"Test score: all {millions(k['n_scored'])} flights of {q}", fontweight="bold")
 
     # footnote
     foot = [
-        f"Repeats every quarter: for {nxt} every window slides forward one quarter and {unpub} joins VALIDATION "
+        f"Repeats every quarter: for {nxt} every window slides forward one quarter and {unpub} joins validation "
         f"({n_val_next} quarters).",
-        f"Each of the {N_CONFIGS} configurations (model family, hyperparameters, {windows}-yr window) has its own "
+        f"Each of the {N_CONFIGS} configurations (model family, hyperparameters, {windows}-year window) has its own "
         f"model for every quarter, built as in (b)",
-        f"({YEARS:.0f}-yr window shown); TRAIN ~{millions(FIT_ROWS)} sampled flights (linear models: 0.5M, no early stop).  "
-        f"Booking: {n_booking} configurations, {rolling.LAG_DAYS['booking']}-day gap.",
+        f"({YEARS:.0f}-year window shown); ~{millions(FIT_ROWS)} training flights (other families: 0.5M, no early stopping).  "
+        f"Booking: {n_booking} selectable configurations, {rolling.LAG_DAYS['booking']}-day gap.",
     ]
-    for i, line in enumerate(foot):
+    for i, line in enumerate(foot if footnote else []):
         fig.text(0.1 / W, y_foot + i * foot_pitch, line, transform=fig_x, ha="left", va="center",
                  color=INK if i == 0 else INK2)
 
@@ -368,6 +369,7 @@ def overlaps(fig):
 
 
 if __name__ == "__main__":
-    out = ROOT / "docs/ml_revision/figures/train_val_test.pdf"
+    out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else \
+        ROOT / "docs/ml_revision/figures/train_val_test.pdf"
     check = "--check" in sys.argv
-    draw(out, out.with_suffix(".png") if check else None, check=check)
+    draw(out, out.with_suffix(".png") if check else None, check=check, footnote="--no-footnote" not in sys.argv)

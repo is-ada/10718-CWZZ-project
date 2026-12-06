@@ -1,0 +1,55 @@
+% Section 6: Recommendation, limitations, and what we'd do next. 1-2 pages.
+\subsection{Recommendations}
+
+\begin{enumerate}
+  \item \textbf{Booking label.} Offer it as a decision aid, and test it with travelers before claiming a
+  benefit. In every test year since 2023, travelers who book the labeled flight would save 0.8--1.4 minutes
+  of regret per trip over the on-time pick. The gain is consistent but small. About half the time our pick
+  is the on-time pick, and when it differs it saves about 3 minutes. The label costs little to show. Whether
+  it helps depends on how many travelers follow it, which only the field trial can measure.
+  \item \textbf{Near-ties.} Hide the label when two flights' predicted risks are within 0.005. It does no
+  better there than the on-time pick, and in the pilot two such sets caused the label's higher regret.
+  \item \textbf{Model updates.} Retrain every quarter, re-choose the model only with enough history, and
+  check each new model before it goes live (\cref{sec:shift}). The frozen model chosen for 2023 lost most of
+  its gain within three years, and several retrained models stopped after a single tree without warning.
+  \item \textbf{Travel-day estimate.} Show it where it adds something. It is 0.5--1.1 minutes per flight
+  closer than assuming on time, and 3--4 minutes closer when the model expects a delay or the weather is bad.
+  On calm days it says ``on time.'' It should sit next to the airline's status, which we could not compare
+  against.
+\end{enumerate}
+
+\subsection{Limitations}
+
+\begin{itemize}
+  \item \textbf{Evidence.} All gains come from offline backtests that assume travelers book our label.
+  The pilot had four people and nothing at stake.
+  \item \textbf{Data.} Without historical fares, the label ignores price. Without airline status or
+  inbound-aircraft data, the travel-day gain is an upper bound on the gain over what travelers see. The
+  archives keep the final schedule, not the one published 30 days ahead.
+  \item \textbf{Scope.} We cover only nonstop flights at the 30 hubs. On the travel day, flights between a
+  hub and a non-hub airport gain slightly less; we did not split booking results this way. Flights
+  between smaller airports are not covered, so the system serves large metro areas best.
+  \item \textbf{Predictability.} Few cancellations or diversions can be foreseen 30 days or 2 hours ahead,
+  and they make up 31--40\% of the error of assuming on time. Counting each as 420 minutes is a convention.
+  For booking, 180 gives the same conclusions.
+  \item \textbf{Module 2} covers booking only. The frozen models differ in type, training
+  window and date, so we cannot tell which of these makes a model age fast. Those trained on
+  COVID-period data are also the oldest.
+\end{itemize}
+
+\subsection{What We Would Do Next}
+
+\begin{enumerate}
+  \item \textbf{Field trials.} Run the incentivized interim study, then the live trial
+  (\cref{sec:gap}).
+  \item \textbf{Price-aware ranking.} With fare data, label the best trade-off between expected
+  delay and price.
+  \item \textbf{Automated retraining checks.} Implement the pre-launch check, test down-weighting 2020--2021
+  in training, and repeat the frozen experiments for the travel day.
+  \item \textbf{Real-time inputs.} For the travel day, add airline status and the inbound aircraft's delay,
+  the strongest same-day signal we could not use.
+  \item \textbf{Wider coverage.} Add smaller airports and connecting itineraries, and report results
+  separately for travelers in smaller communities.
+\end{enumerate}
+We would evaluate each extension as in this report, on later flights the model never saw and against
+what travelers already use.

@@ -1,0 +1,24 @@
+Ours (model chosen each quarter) & \textbf{25.69} & 20.34 & 21.43 & 23.29 & 25.34 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Candidate configurations}} \\
+Distribution model, trial 09 (our final model) & \textbf{25.69} & 20.34 & 21.43 & \textbf{23.28} & \textbf{25.26} \\
+Distribution model, hand-set 00 & 25.73 & 20.35 & \textbf{21.30} & 23.29 & 25.34 \\
+Distribution model, trial 01 & 25.73 & 20.83 & 21.48 & 23.32 & 25.35 \\
+Distribution model, hand-set 01 & 25.79 & \textbf{20.33} & 21.34 & 23.32 & 25.38 \\
+LightGBM absolute loss, trial 00 & 26.06 & 20.76 & 23.08 & 23.71 & 25.95 \\
+Linear median regression, all inputs & 26.32 & 20.83 & 21.81 & 23.83 & 26.31 \\
+LightGBM absolute loss, reference & 26.21 & 24.26 & 22.13 & 23.89 & 26.19 \\
+LightGBM absolute loss, trial 02 & 27.32 & 20.90 & 21.99 & 23.89 & 26.02 \\
+LightGBM Huber loss, reference & 27.77 & 24.38 & 23.95 & 25.71 & 28.33 \\
+Ridge regression, all inputs & 39.61 & 36.48 & 32.73 & 28.97 & 30.65 \\
+LightGBM Tweedie, default settings & 32.68 & 31.00 & 27.86 & 29.72 & 33.29 \\
+LightGBM Tweedie, trial 03 & 41.55 & 30.28 & 28.52 & 29.75 & 34.06 \\
+LightGBM Tweedie, trial 04 & 32.63 & 30.17 & 29.51 & 30.92 & 34.03 \\
+LightGBM squared error, reference & 34.38 & 42.26 & 33.66 & 32.57 & 35.90 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Baselines}} \\
+Linear median regression (best baseline) & 26.31 & 20.82 & 21.80 & 23.82 & 26.28 \\
+Assume on time (current practice) & 26.43 & 20.90 & 21.91 & 24.00 & 26.49 \\
+Lowest historical average delay & 29.12 & 24.79 & 25.72 & 27.17 & 29.46 \\
+Logistic regression, expected minutes & 38.18 & 34.50 & 31.54 & 32.68 & 34.52 \\
+Constant (training mean) & 37.69 & 33.19 & 32.65 & 34.42 & 36.47 \\

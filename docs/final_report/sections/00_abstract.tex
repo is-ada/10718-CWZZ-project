@@ -1,0 +1,19 @@
+% Abstract. Keep it under ~200 words.
+\begin{abstract}
+When travelers book a domestic flight, they can compare price, departure time and, on some sites, each
+flight's on-time history. Few tools combine schedule, reliability history, airport congestion and weather
+into a forecast for one specific flight. We built two LightGBM models for flights at 30 large US hubs. At booking,
+30 days ahead, the system labels the most reliable flight among comparable nonstop options, to cut \emph{regret}, the
+delay a traveler could have avoided by booking another one. On the travel day, 2 hours before departure, it estimates how many minutes
+late the flight will arrive. Every model and baseline was retrained each quarter on data published before
+that quarter and tested on 2023--2026\,H1. If travelers book the labeled flight, they save 0.8--1.4
+minutes of regret per trip over picking the flight with the highest on-time rate, in every test
+year. The travel-day estimate is 0.5--1.1 minutes per flight closer to the actual delay than assuming
+``on time,'' with most of the gain in bad weather. For Module~2 (distribution and temporal shift), we trained
+the booking model chosen for 2023 once and never updated it. It lost most of its gain within three years,
+saving 0.20 minutes of regret per trip in 2026\,H1 against 1.32 for the system retrained every quarter. The loss
+from freezing depends on the model. Our final model, frozen in 2024, lost only 0.04 minutes per trip. Retraining the
+same model each quarter kept the gain, even without re-choosing it. We designed a randomized trial on a booking site that compares our
+label with the same label on the flight with the highest on-time rate, and report a four-person pilot.\\
+Code: \href{https://github.com/is-ada/10718-CWZZ-project}{github.com/is-ada/10718-CWZZ-project}.
+\end{abstract}

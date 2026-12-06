@@ -1,0 +1,93 @@
+% Section 4: Module 2 (distribution and temporal shift). ~2 pages.
+% Numbers: results/ml_v2/temporal/summary.json, frozen_vs_retrained.csv (python scripts/temporal_frozen.py) and
+% results/ml_v2/temporal/sweep/summary.json (python scripts/temporal_sweep.py).
+\subsection{Why This Topic}
+
+Flight delays change over time. They vary with the seasons (summer thunderstorms, winter storms), with
+airline operations and staffing, and abruptly with events such as COVID. By quarter, the on-time pick's regret
+ranged from 6.9 to 63.5 minutes per trip in 2020--2021 and 8.9--18.8 from 2023. Our system also always predicts
+beyond its newest data. Outcomes are published about 90 days late, so a booking model used in the last month of
+a quarter has not seen any outcome from the previous 7 months. The feedback on our ML solution asked us to test
+on earlier time splits, and a deployed system has to decide how often to retrain. We therefore chose
+distribution and temporal shift and asked how much of the regret the booking label saves is lost if we stop
+retraining the model.
+
+\subsection{What We Implemented, and Why We Expected It to Help}
+
+\begin{enumerate}
+  \item \textbf{Quarterly retraining and re-selection} (\cref{sec:selection}). Each quarter, every candidate
+  model is retrained on its most recent window of published outcomes, and the best one is re-chosen on all
+  quarters published so far. If the link between inputs and delays drifts, a retrained model should follow it.
+  \item \textbf{Training window length as a tuned setting} (1, 2, 3 or 5 years). A short window adapts faster
+  to shift. A long one sees more seasons and storms and dilutes an unusual period.
+  \item \textbf{COVID quarters excluded from the quarterly selection rule}, because 2020--2021 looked nothing
+  like the years we deploy into. The one-time screening that built the shortlist did use 2021\,Q3--Q4.
+  COVID-period flights stay in the training windows.
+  \item \textbf{A frozen-versus-retrained experiment} to measure what item~1 is worth. A \emph{frozen} model
+  is trained once, the same way as in the backtest, and never updated. Its inputs, such as the 30-day and
+  one-year on-time rates, still update as they would in use.
+\end{enumerate}
+
+\subsection{How We Evaluated It}
+
+We took the booking model our system chose for 2023\,Q1, the first test quarter, and never updated it. It was
+a LightGBM Tweedie regression on minutes of delay, trained on 3 years of data. On each of the 14 test quarters
+from 2023\,Q1 to 2026\,Q2, we compared it with our system, which retrains and re-chooses the model every
+quarter (\cref{fig:frozen}). We scored the label on all choice sets (about 380,000 per quarter) and report
+the regret it saves per trip compared with the on-time pick, with 95\% intervals from resampling whole days.
+To separate retraining from re-choosing, we also retrained the 2023\,Q1 model every quarter without
+re-choosing. We then froze the model we use now, a LightGBM classifier with a 5-year window, in the same way
+for 2024\,Q1 and at earlier dates (\cref{app:module2}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/frozen_vs_retrained.pdf}
+  \caption{Minutes saved per trip by test quarter if travelers book the label instead of the flight with the
+  highest on-time rate. Retrained: our system. Frozen: the model chosen for 2023\,Q1, trained once and never
+  updated. Shaded: 95\% intervals from resampling days.}
+  \label{fig:frozen}
+\end{figure}
+
+\subsection{Results}
+
+\textbf{Frozen versus retrained.} The frozen model lost most of its gain within three years
+(\cref{fig:frozen}). It saved 1.33 minutes per trip in 2023, 0.66 in 2024, 0.60 in 2025 and 0.20 in
+2026\,H1, where the interval includes zero. Our system saved 1.39, 1.42 and 1.32 from 2024 on. The same model
+retrained every quarter kept saving 1.24--1.28 minutes, so the loss comes from not retraining. This loss was 0.62
+minutes per trip after one year and 1.03 after three (\cref{tab:frozen}).
+
+\textbf{Re-choosing.} In 2023 the frozen model did better than our system. With only six to nine past
+quarters to judge on, the system switched from the 2023\,Q1 model to a random forest and then to logistic
+regression. Both were weaker, and the system saved only 0.76 minutes in 2023. Retraining the 2023\,Q1 model
+every quarter instead would have saved 0.33 more (95\% interval 0.20--0.47). From 2024, with ten or more past
+quarters, the system settled on the model we use now, which beat the retrained 2023\,Q1 model by 0.13
+(0.06--0.19). So retraining kept most of the gain, and re-choosing added a little once there was enough history.
+
+\textbf{Aging.} How fast a frozen model ages depends on the model. The model we use now aged far more slowly.
+Trained once for 2024\,Q1, it lost only 0.04 minutes per trip against retraining through 2026\,H1 (95\%
+interval $-$0.02 to 0.10; \cref{tab:frozen}). Trained once on data that ended in December 2021, during
+COVID, it lost 0.14 (0.07--0.20). That model is also two years older, so we cannot separate COVID from age
+(\cref{tab:sweep}).
+
+\textbf{One-tree models.} A retrained model can be broken without warning. In 2022\,Q1, every LightGBM
+candidate stopped after a single tree, because no further tree improved predictions on the 91 days used to
+decide when to stop. Some did so again in 2022\,Q3, 2023\,Q2 and 2023\,Q3. Frozen, the one-tree model chosen
+for 2022\,Q1 saved at most 0.19 minutes per trip in any year. Retrained each quarter, the same model type
+saved 0.81--1.36. Nothing in the pipeline flagged these models.
+
+\subsection{What It Changed, and What It Did Not}
+
+The analysis did not change which model we use, since the system had already chosen it in every quarter
+from 2024. It changed how we would run it:
+\begin{itemize}
+  \item \textbf{Retrain every quarter.} Retraining takes minutes of compute, and we cannot know in advance
+  whether a model will age like the 2023\,Q1 model or like the one we use now. Frozen for three years, the
+  2023\,Q1 model lost about 1 minute per trip, most of the label's value.
+  \item \textbf{Re-choose only with enough history.} Keep the current model unless another candidate wins over
+  enough past quarters. Switching on six to nine quarters in 2023 cost 0.33 minutes per trip.
+  \item \textbf{Check new models before use.} Compare each new model with the current one on the newest
+  published quarter, and reject broken ones such as the one-tree models above. We recommend this check but
+  have not implemented it.
+\end{itemize}
+We did not run the frozen experiment for the travel-day model, separate COVID-period data from age, or
+retrain when the live gain shrinks (\cref{sec:recommend}).

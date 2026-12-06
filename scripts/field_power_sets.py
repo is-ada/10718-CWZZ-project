@@ -7,7 +7,7 @@ the on-time % pick (A1), the set mean and min (L = 420)."""
 import importlib.util, json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
-ROOT = Path("/ssd0/foke/cwzz")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 spec = importlib.util.spec_from_file_location("run_ml", ROOT / "scripts/run_ml.py")
 R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)

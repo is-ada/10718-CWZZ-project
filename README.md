@@ -236,3 +236,24 @@ python scripts/analyze_backtest.py          # figures (docs/ml_revision/figures)
   Subgroup comparison: `results/ml_v2/travel_minutes/subgroups_mae.csv`.
 - Per-quarter unit files (`matrix/*/*_units.parquet`) are regenerated and not tracked; superseded
   first-pass outputs (uncapped minutes) are in `results/ml_v2/superseded_uncapped/`.
+
+## Final report
+
+The final report is LaTeX in [docs/final_report/](docs/final_report/) (`main.tex`, one file per section in
+`sections/`). Build with `cd docs/final_report && latexmk -pdf main.tex`, or upload
+`docs/final_report/final_report_overleaf.zip` to Overleaf. Tables in `docs/final_report/tables/` are generated;
+regenerate them instead of editing numbers by hand.
+
+```bash
+python scripts/temporal_frozen.py          # Module 2: booking model frozen vs. retrained, 2023Q1-2026Q2 (~15 min)
+python scripts/temporal_sweep.py           # Module 2: configurations frozen at COVID-era and later anchors (~1 h)
+python scripts/final_report_tables.py      # every method by test year + Module 2 tables -> docs/final_report/tables/, figures/
+for q in 2025Q1 2025Q2 2025Q3 2025Q4; do python scripts/field_power_sets.py $q results/ml_v2/field_power; done
+python scripts/field_power_ideal.py results/ml_v2/field_power   # power for the ideal booking-site trial
+python scripts/fig_protocol.py --no-footnote --out docs/final_report/figures/train_val_test.pdf   # Figure 1
+(cd docs/final_report && rm -f final_report_overleaf.zip && zip -qr final_report_overleaf.zip main.tex *.sty sections tables figures)
+```
+
+`temporal_frozen.py` reuses the per-quarter units of the backtest (`results/ml_v2/matrix/booking/`), so run the
+revised evaluation above first. Its fitted models and units are cached under `results/ml_v2/temporal/` (not tracked). `temporal_sweep.py` runs after
+it and reuses two of its models; results go to `results/ml_v2/temporal/sweep/` (`summary.json`, `sweep.csv`, figure).

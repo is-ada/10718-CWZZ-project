@@ -1,0 +1,10 @@
+Part,Description,Score,Feedback
+Part 1: Revise your previous submissions based on feedback,,Meets Expectations (2),
+Part 2: Field evaluation design ,,Needs Work (1),"Feedback
+- Why are you taking the same list of flights for both the control and the treatment? This seems to be testing the effect of the labels rather than the ML system itself. If you're testing the ML system itself, you should be taking the rank from the baseline as separate from the rank in the treatment, correct?
+
+Questions
+- What does ""each block of four recruits would have two in each group"" mean? What are the groups here?
+- Why are you asking about trip scenarios rather than trips that the participant might intend to take?"
+Part 3: Run a Pilot Field evaluation,,Needs Work (1),"Feedback
+- Why, in this case, would people care about the flight if you're giving them a random flight? What incentivized them (if anything) to choose the one without the label as opposed to the one with the label?"
