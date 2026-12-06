@@ -366,6 +366,8 @@ def candidates(args):
         lacking = missing - set(t[t.period == q].method)
         assert not lacking, f"{q}: not screened {sorted(lacking)}"
     rank = t[t.spec.notna()].groupby("method")[OBJECTIVE].mean().sort_values()
+    # first-pass shortlist only: absolute-loss and distribution models are added later with --add-l1 / --add-dist
+    rank = rank[[not n.startswith(("lightgbm L1 trial", "lightgbm distribution")) for n in rank.index]]
     chosen = [n for n in rank.index if n.startswith("lightgbm tweedie")][:3]
     chosen += [n for n in rank.index if not n.startswith("lightgbm tweedie")]
     specs = {n: json.loads(t[t.method == n].spec.iloc[0]) for n in chosen}
