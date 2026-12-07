@@ -1,0 +1,5 @@
+participant,slot,arm
+S1,1,ml
+S3,3,control
+S4,4,ml
+S5,5,control

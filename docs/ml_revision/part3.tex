@@ -1,0 +1,116 @@
+% Drop-in replacement for part3.tex.
+% Responses: results/ml_v2/pilot/responses.csv (the web app's "responses" sheet, 2026-11-19).
+% Numbers: python scripts/pilot_collect.py results/ml_v2/pilot/responses.csv;
+%          python scripts/pilot_analyze.py --one-block
+% (results/ml_v2/pilot/results.json; set-level "reference"; pool size in pool.json).
+% Label on the whole eligible pool: python scripts/pilot_label_pool.py (results/ml_v2/pilot/label_pool.json).
+% Sets: scripts/pilot_build.py. Web app: scripts/pilot_webapp.py. Screenshots: the deployed preview links.
+
+We ran a small pilot of the flight-choice study on 19 November 2026: six
+past flight sets, two versions of a web form (\cref{fig:pilot-form}), and four
+participants. The flights had already operated, so choices could be scored at once.
+
+\begin{figure*}[t]
+  \centering
+  \setlength{\fboxsep}{0pt}%
+  \begin{tabular}{@{}c@{\hspace{1.2em}}c@{\hspace{1.2em}}c@{}}
+    \fbox{\includegraphics[width=0.31\textwidth]{figures/pilot_control_trip4.png}} &
+    \fbox{\includegraphics[width=0.31\textwidth]{figures/pilot_ml_trip4.png}} &
+    \fbox{\includegraphics[width=0.31\textwidth]{figures/pilot_ml_last.png}} \\[2pt]
+    \small (a) Control: trip 4 & \small (b) Treatment: trip 4 & \small (c) Treatment: last questions
+  \end{tabular}
+  \caption{Screenshots of the pilot web form. In trip 4 the label marks the flight with the
+  lower historical on-time rate (83\% vs.\ 90\%), one of the two trips where they disagree.
+  The two versions differ only in the label on one flight per trip (b) and in the trust and reason
+  questions at the end (c); the control version ends with the first two questions only.}
+  \label{fig:pilot-form}
+\end{figure*}
+
+\textbf{1. Question and purpose.}
+The question is the same as in Part~2: does the reliability label change which
+flights people choose, and do those choices have less avoidable delay? At this
+size, the goal was to run the procedure end to end: assign a participant, show
+the correct form, record choices, match them to flight outcomes, and score them.
+
+\textbf{2. Participants and randomization.}
+Four participants were randomly assigned, two to each group (one block of four,
+as in Part~2), by a web app when they pressed Start. Each answered all six
+sets: 24 choices from four units of randomization.
+
+\textbf{3. Arms and materials.}
+The control form shows each flight's airline, flight number, times, and own
+historical on-time rate. The treatment form adds the Part~2 label and two
+closing questions: trust in the label, and the reason for not choosing it.
+Each set has two options. The sets were drawn at random, with distinct dates
+and airport pairs, from January 2024 to June 2026, the quarters in which Part~1
+selected this model, among sets with all outcomes known, an own on-time record
+for every flight, and at least one option with 15 or more minutes of regret:
+82,556 of 3.8 million sets (2.2\%). For each set the model was refit for its
+quarter as in Part~1, so the label is the one deployment would have shown.
+Outcomes were used only to select sets with a delay and to score the choices.
+The form was a free Google Apps Script web app that saved choices to a Google
+Sheet.
+
+\textbf{4. Primary outcome and results.}
+The outcome is Part~2's regret, averaged over each participant's six sets and
+then over the two participants in each group; a negative treatment-minus-control
+difference favors the label.
+
+On these six sets, always taking the labeled flight gives 57.8 minutes of regret
+per set, the higher on-time rate 67.0, and a random choice 37.0. Most of this
+comes from two sets in which the labeled flight, also the one with the higher
+on-time rate, arrived 143 and 189 minutes late. In the two sets where the label
+and the on-time rate disagree, the label picked the better flight both times.
+
+Mean regret was 58.1 minutes in treatment (participants 54.8 and 61.3) and
+35.5 in control (7.0 and 64.0): a difference of $+22.6$ minutes.
+
+This gap does not show that the model predicts badly. It comes from sets 5
+and 6, where the model rated the two flights almost equally risky (predicted
+probabilities 0.002 and 0.001 apart), the higher on-time rate pointed to the
+same flight as the label, and that flight arrived 143 and 189 minutes late.
+Three of the four participants took both delayed flights, including the control
+participant who chose by on-time rate (64.0 minutes); the other control
+participant chose the lower on-time rate in every set and avoided both (7.0).
+On sets 1--4, treatment had less regret than control (4.9 vs.\ 12.1 minutes).
+Across all 82,556 eligible sets, the label averages 38.2 minutes of regret per
+set, against 42.4 for a random choice and 39.7 for the higher on-time rate, and
+beats random choice in every quarter; six sets drawn at random from this pool
+make the label look as bad as ours about a quarter of the time.
+
+\textbf{5. Secondary outcomes.}
+\begin{itemize}
+  \item Labeled flight chosen: treatment 9/12; control 5/12.
+  \item Disrupted flight chosen: treatment 5/12; control 3/12.
+  \item Median completion time: 1.7 minutes (1.2--2.9). Both treatment
+  participants rated their trust 4 of 5, and both rejected the label in
+  trip~2, where it marked a 06:00 departure, citing the time.
+\end{itemize}
+
+\textbf{6. What this sample can tell us.}
+With two of four people treated there are only $\binom{4}{2}=6$ possible
+assignments, so the smallest two-sided randomization $p$-value is $1/3$; here
+all six give a difference at least as large as the one observed ($p=1$). The
+results are descriptive only.
+
+\textbf{7. Differences from Part~2 and limitations.}
+Past flights give outcomes immediately, and six questions instead of 20 keep
+the pilot short. Historical fares are unavailable, so the form says all fares
+are equal, which may make the label more attractive than in real booking.
+Selecting sets with a delay inflates regret; both groups see the same sets, so
+the comparison stays fair, but its size may not carry over. The on-time rates
+are reconstructed from lagged BTS data (share arriving less than 15 minutes
+late, out of at least 20 flights under that number on that route in a 30-day
+window published before booking), not copies of what a booking website showed.
+Only 26--32\% of flights per year have such a record, which favors airlines
+that keep their flight numbers (four of the six sets are SkyWest).
+
+\textbf{8. What we would change before the larger study.}
+First, show the label only when the model separates the flights. In two-option
+eligible sets whose predicted probabilities differ by less than 0.005 (32\% of
+them), the label is barely better than a random choice (43.1 vs.\ 44.0
+minutes of regret); above 0.05 it saves about 10 minutes per set. Four of our six sets were below 0.005. Second, use more
+sets per person: with six, two long delays decided the result. At 1.7 minutes
+for six sets, Part~2's 20 should take under ten minutes. Finally, departure
+times outweighed the label in some choices, so Part~2 should keep real times
+and fares and the question on why the label was ignored.

@@ -1,0 +1,21 @@
+Ours (model chosen each quarter) & 18.32 & 14.40 & 14.09 & 14.98 & 15.31 &  &  \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Candidate configurations}} \\
+LightGBM trial 03 (previous final model) & 17.76 & 13.96 & 14.08 & \textbf{14.97} & 15.17 & \eci{$-$0.14}{$-$0.37}{0.06} & 4/14 \\
+LightGBM trial 08 (our final model) & 17.70 & \textbf{13.88} & 14.09 & 14.98 & 15.31 & \eci{$-$0.14}{$-$0.37}{0.04} & 1/14 \\
+Logistic regression, all inputs ($C=10$) & \textbf{17.52} & 14.57 & 14.34 & 15.04 & \textbf{15.10} & \eci{0.11}{$-$0.03}{0.25} & 7/14 \\
+LightGBM Tweedie, trial 06 & 18.32 & 14.35 & 14.16 & 15.05 & 15.28 & \eci{0.02}{$-$0.24}{0.29} & 7/14 \\
+Random forest (500 rows per leaf, 10\% of inputs per split) & 17.72 & 14.22 & 14.04 & 15.11 & 15.32 & \eci{$-$0.02}{$-$0.25}{0.21} & 7/14 \\
+LightGBM Tweedie, default settings & 18.21 & 14.07 & 14.20 & 15.14 & 15.40 & \eci{0.00}{$-$0.21}{0.21} & 5/14 \\
+LightGBM trial 16 & 18.63 & 14.14 & 13.97 & 15.22 & 15.55 & \eci{0.01}{$-$0.28}{0.29} & 9/14 \\
+LightGBM, default settings & 18.03 & 14.15 & 14.19 & 15.25 & 15.41 & \eci{0.05}{$-$0.19}{0.29} & 10/14 \\
+LightGBM trial 07 & 18.55 & 14.10 & \textbf{13.84} & 15.27 & 15.51 & \eci{$-$0.04}{$-$0.32}{0.24} & 10/14 \\
+MLP (128, 64) & 17.87 & 14.43 & 14.37 & 15.51 & 15.69 & \eci{0.30}{0.01}{0.59} & 11/14 \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{Baselines}} \\
+Logistic regression, expected minutes & 18.53 & 15.12 & 15.22 & 16.15 & 16.52 & \ecis{1.05}{0.79}{1.30} & 14/14 \\
+Earliest departure & 18.62 & 15.01 & 15.16 & 16.16 & 16.51 & \ecis{0.99}{0.76}{1.22} & 14/14 \\
+Logistic regression (best baseline) & 18.51 & 14.93 & 15.11 & 16.19 & 16.59 & \ecis{0.98}{0.70}{1.24} & 14/14 \\
+Highest on-time rate (current practice) & 18.51 & 15.16 & 15.49 & 16.40 & 16.64 & \ecis{1.22}{0.94}{1.48} & 14/14 \\
+Lowest historical average delay & 18.52 & 15.04 & 15.45 & 16.42 & 16.53 & \ecis{1.16}{0.87}{1.45} & 14/14 \\
+Lowest disruption frequency & 18.60 & 15.21 & 15.52 & 16.50 & 16.57 & \ecis{1.26}{0.97}{1.54} & 14/14 \\

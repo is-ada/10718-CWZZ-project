@@ -1,0 +1,12 @@
+[     60s] 2023Q2 years=5.0: fit 2,102,977 calibration 1,537,931 test 1,594,396
+[   1953s]   lightgbm distribution 00: 1893s, trees 340
+[   4463s]   lightgbm distribution 01: 2510s, trees 158
+[  13168s]   lightgbm distribution trial 09: 8705s, trees 1250
+[  14133s]   lightgbm distribution trial 01: 966s, trees 148
+[  14136s] matrix 2023Q2 done in 14136s (4 groups)
+[  14216s] 2025Q3 years=5.0: fit 2,101,577 calibration 1,538,000 test 1,672,859
+[  16428s]   lightgbm distribution 00: 2212s, trees 451
+[  18515s]   lightgbm distribution 01: 2087s, trees 177
+[  26172s]   lightgbm distribution trial 09: 7657s, trees 1090
+[  27693s]   lightgbm distribution trial 01: 1522s, trees 268
+[  27696s] matrix 2025Q3 done in 13560s (4 groups)

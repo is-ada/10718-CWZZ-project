@@ -1,0 +1,100 @@
+% Revisions table (required "near the front"): every item flagged in an earlier submission and where we address it.
+% Sources: proposal notes (docs/scope_and_proposal.md), baselines feedback (summarized in docs/ml_report.md Part 1),
+% ML-solution feedback (docs/CWZZ Scope Feedback - ml solution.csv), evaluation feedback
+% (docs/CWZZ Feedback - evaluation assignment.csv) and the instructor's later comments (docs/final_report_notes.md).
+\paragraph{Revisions.} \Cref{tab:revisions} lists the feedback on our earlier submissions and where this report
+addresses it.
+
+\begin{table*}[t]
+  \caption{Feedback on earlier submissions, what we changed, and where (\S: section).}
+  \label{tab:revisions}
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \setlength{\extrarowheight}{0pt}
+  \begin{tabular}{@{}P{0.315\textwidth}P{0.565\textwidth}P{0.085\textwidth}@{}}
+    \toprule
+    Feedback & What we changed & Where \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Proposal}} \\
+    The goal should be the traveler's outcome, not calibrated probabilities
+      & Both goals are now in minutes: less regret per trip at booking, and a smaller error of the delay
+        estimate on the travel day & \S\ref{sec:problem}, \S\ref{sec:modelmetrics} \\
+    \rowsep
+    Capacity is not stated
+      & One label per choice set, since a traveler books one flight per trip; one estimate per flight
+      & \S\ref{sec:problem} \\
+    \rowsep
+    How would you know it worked?
+      & Task metrics in minutes, a model metric equal to the task metric, and a randomized field trial
+      & \S\ref{sec:chain}, \S\ref{sec:field} \\
+    \rowsep
+    Add a non-ML baseline that ranks by simple features, such as last month's average delay
+      & Highest on-time rate (current practice), lowest disruption frequency, earliest departure, lowest
+        historical average delay; for the travel day, assuming the flight is on time & \S\ref{sec:baselines} \\
+    \rowsep
+    Add a simple ML baseline (we had proposed an LLM)
+      & Logistic regression for booking and linear median regression for the travel day; the LLM is in
+        Appendix~\ref{app:llm} & \S\ref{sec:baselines} \\
+    \rowsep
+    Ethics: smaller airports and rural areas
+      & Travel-day results for flights between a hub and a non-hub airport are reported separately, and the
+        field trial reports every outcome for them & \S\ref{sec:results}, \S\ref{sec:ideal} \\
+    \rowsep
+    Use the inbound aircraft's previous flight
+      & Not available at prediction time in our data; we use the number of hubs with bad weather instead
+      & \S\ref{sec:data} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Baselines assignment}} \\
+    A daily quota that warns the riskiest 5\% of flights does not fit one traveler
+      & The travel-day output is now a delay estimate in minutes for every flight, scored by its error, with
+        no quota & \S\ref{sec:problem}, \S\ref{sec:metrics} \\
+    \rowsep
+    One train/test split is not enough; use several, with recent training data
+      & Every model is retrained each quarter on the outcomes published by then (the newest are 90--120 days
+        old, not up to 2 years); the window length (1--5 years) is tuned; the test years are 2023--2026\,H1,
+        with 2022 as a supplementary year & \S\ref{sec:selection}, \S\ref{sec:shift} \\
+    \rowsep
+    Travelers would not use an LLM
+      & Dropped from the comparison; the earlier results are in Appendix~\ref{app:llm} & \S\ref{sec:baselines} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{ML solution}} \\
+    Time splits only in 2025; go further back
+      & Every model is retrained for all 30 quarters from 2019 to 2026\,H1, and each test quarter's model is
+        chosen only on quarters published before it & \S\ref{sec:selection} \\
+    \rowsep
+    The task metric should be regret against the other flights in the choice set
+      & The booking metric is regret in minutes & \S\ref{sec:metrics} \\
+    \rowsep
+    Travelers may not book the recommended flight
+      & The model metric assumes they do; the field trial measures what they actually book
+      & \S\ref{sec:modelmetrics}, \S\ref{sec:ideal} \\
+    \rowsep
+    Why not regression on delay minutes?
+      & We compared regression and classification for both decisions. Classification won; the travel-day
+        output is now an estimate in minutes & \S\ref{sec:built} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Evaluation assignment}} \\
+    Control saw the list without a label, which tests the label, not the ML system
+      & In the ideal trial, control sees the same label on the flight with the highest on-time rate, so the
+        two arms differ only in which flight is labeled & \S\ref{sec:ideal} \\
+    \rowsep
+    What do ``blocks of four'' and the ``groups'' mean?
+      & Explained; the ideal trial randomizes travelers by account & \S\ref{sec:ideal}, \S\ref{sec:pilot} \\
+    \rowsep
+    Why trip scenarios rather than trips people plan to take?
+      & The ideal trial uses travelers' own bookings; the pilot used past trips only so that choices could be
+        scored right away & \S\ref{sec:ideal}--\ref{sec:gap} \\
+    \rowsep
+    Why would participants care? What was at stake?
+      & Nothing was at stake in the pilot. The ideal trial has real stakes, and an interim study would pay
+        participants based on how their flights turned out & \S\ref{sec:pilot}, \S\ref{sec:gap} \\
+    \rowsep
+    The on-time percentage shown next to the label gets confused with our prediction
+      & Neither arm shows percentages & \S\ref{sec:ideal} \\
+    \rowsep
+    If there is no time to rerun: describe the ideal design, what falls short, and what more time would
+      allow & The ideal trial, a comparison of the pilot with it, and a plan & \S\ref{sec:ideal}, \S\ref{sec:gap} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

@@ -1,0 +1,159 @@
+% Section 3: What we built and the model comparison. 2-3 pages.
+% Numbers: results/ml_v2/frames_booking.csv, results/ml_v2/travel_minutes/frames_mae.csv,
+% results/ml_v2/travel_minutes/subgroups_mae.csv, results/ml_v2/field_power/sets_2025Q*.parquet.
+\subsection{Data and Features}
+\label{sec:data}
+
+Each row is one scheduled flight, built from BTS on-time records and joined to the latest NOAA observation
+at the origin and destination airports. Outcomes (cancelled, diverted, minutes late) are kept in a separate
+table and joined only for training and scoring. Every input except the schedule is computed from what is known at prediction
+time. The schedule is the final one kept in the BTS archive (\cref{sec:recommend}). The booking model has 85 inputs and the travel-day model 132 (\cref{app:data}).
+They describe the schedule (airline, airports, times, distance, month, weekday, holidays), congestion from
+the schedule (flights per airport and hour, how late in its day the flight runs), and the reliability history
+of the flight number, route, airline, airports and hour over the last 30 days and the last year (both ending at
+the last published outcome) and in the same season a year earlier. The travel-day model also uses weather at
+both ends from the latest observation at least 15 minutes old, and how many of the 30 hubs reported bad
+weather in the previous 3 hours, since delays spread through the network.
+The proposal feedback suggested using the previous (inbound) flight of the same aircraft. Our data does not
+say which aircraft will fly a flight 30 days or 2 hours ahead, so the network weather count stands in for it.
+We excluded the year (it would extrapolate a trend), the flight number as an ID, and anything known only after
+departure. An independent SQL recount confirmed that every history window ends before its outcomes were
+published. Imputation and encoding were fit on training rows only. LightGBM handles missing values
+itself. The other models use median imputation with missing-value flags.
+
+\subsection{Baselines}
+\label{sec:baselines}
+
+Every baseline was retrained and scored on the same quarters, flights and choice sets as our models.
+\begin{itemize}
+  \item \textbf{Booking.} \emph{Highest on-time rate} (current practice) picks the flight whose recent
+  operations most often arrived less than 15 minutes late, as booking sites show. We rebuilt it from data published
+  90 days earlier, with route and airline rates for flights with little history. We also tested the lowest
+  historical disruption frequency, the earliest departure (common travel advice), the lowest historical
+  average delay (the proposal feedback's suggestion), and logistic regression on ten history and schedule
+  features, by risk and by expected minutes. The selection rule chose logistic regression ranked by risk as
+  the best baseline in every quarter. On test data, a few simpler rules were sometimes slightly better
+  (\cref{tab:all-booking}).
+  \item \textbf{Travel day.} \emph{Assume on time} (the schedule) represents current practice. The others
+  are the historical average delay, a constant, the logistic baseline's expected minutes, and linear median
+  regression, which the selection rule chose in every quarter and which had the lowest baseline error in
+  every test year.
+\end{itemize}
+In the baselines assignment we also tested a zero-shot LLM given the baseline models' inputs. Since travelers would not use an LLM for this, we
+dropped it (\cref{app:llm}).
+
+\subsection{Models Explored and Selected}
+
+We screened 43 configurations for booking and 38 for the travel day, each trained once as if deployed for
+2021\,Q3--Q4 (\cref{app:models}). Booking candidates were 20 random LightGBM classifier trials
+(learning rate, leaves, rows per leaf, feature and row sampling, L2 penalty and training window), LightGBM
+defaults, a history-only variant, logistic regression, random forests, MLPs, and LightGBM Tweedie regressions
+on minutes. Travel-day candidates were LightGBM with absolute loss, \emph{distribution models} (LightGBM
+classifiers over 8 or 14 delay ranges from 0 to 420 minutes, reporting the median of the predicted
+distribution), and squared-error, Huber, Tweedie, ridge and linear-median regressions. We refit a shortlist of
+the strongest configurations for all 30 quarters (720 quarterly fits): nine selectable booking models, the
+previous final model (trial~03) as a fixed reference, and 14 travel-day models (\cref{app:models}).
+
+\textbf{Selected models.} For booking, the rule chose LightGBM classifier trial~08 (5-year window, learning
+rate 0.044, 287 leaves, at least 3,026 flights per leaf) in every quarter from 2024\,Q1 on. In 2023, with only
+6--9 validation quarters, it switched between a Tweedie model, a random forest and logistic regression. For the
+travel day, the rule chose a distribution model in every quarter: trial~09 (14 delay ranges) through 2024 and
+hand-set model~00 (8 delay ranges) in 2025--2026\,H1. Applied to all published quarters, the rule picks
+trial~09 for deployment.
+
+Classification beat regression on both tasks. The booking classifier predicts the chance that a flight is
+cancelled, diverted or at least an hour late, and the flight with the lowest chance gets the label. When the same rule chose within each family, the classifier had 0.09--0.18
+minutes per trip less regret than Tweedie regression, which predicts minutes directly, in every test year
+from 2023, significantly in 2023 and 2025 ($p=0.008$ and $0.003$, Holm-corrected) but not in 2024 or
+2026\,H1 ($p=0.10$ and $0.24$). For the travel day, the distribution model was 0.42--1.66 minutes
+per flight closer than absolute-loss regression. Regressions on the mean (Tweedie, squared error) were 6--22
+minutes per flight worse, because they predict some delay for every flight, while most flights are on time.
+
+\subsection{Results}
+\label{sec:results}
+
+\begin{table*}[t]
+  \caption{Test results by year. Each quarter's model was chosen using only quarters published before it. Gain: the
+  baseline's minutes minus ours, with a 95\% interval from 2,000 resamples of whole days. $^*$: Holm-adjusted $p<0.05$ over
+  the 20 gains (\cref{app:significance}). $\downarrow$:
+  lower is better; $\uparrow$: higher is better. $^\dagger$Supplementary year: its models were chosen almost only on
+  2019.}
+  \label{tab:results}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \settowidth{\ciw}{\ci{$-$0.00}{0.00}}%
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l rrr rr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Minutes ($\downarrow$)} & \multicolumn{2}{c}{Gain, minutes ($\uparrow$)} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-6}
+    Year & Ours & Current practice & Best baseline & over current practice & over best baseline \\
+    \midrule
+    \csname @@input\endcsname tables/main_results.tex 
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/gains_by_year.pdf}
+  \caption{Gains of \cref{tab:results} in minutes (booking: regret per trip; travel day: error per flight), with
+  95\% intervals as error bars. Above zero: ours is better. Hollow: supplementary year 2022.}
+  \label{fig:gains}
+\end{figure}
+
+\textbf{Booking.} In every test year from 2023 to 2026\,H1, our label had less regret than every baseline
+(\cref{tab:results}; all methods in \cref{app:tables}). Travelers who book it save 0.76--1.42 minutes
+of regret per trip over picking the highest on-time rate, and 0.53--1.28 over logistic
+regression. The gain was smallest in 2023, when the rule switched between weaker models. From 2024 on it
+chose the same model every quarter. All ten shortlisted booking models beat every baseline in each of these years, so
+the gain does not depend on the selection rule. All eight gains from 2023 on are significant ($p<0.001$,
+Holm-corrected; \cref{fig:gains}), and every baseline lost to our label in all 14 test quarters ($p=0.002$;
+\cref{tab:all-booking}). In 2022 the gain was not significant ($p=0.61$). That year's models were
+chosen almost only on 2019, and two of the four quarterly models stopped after a single tree.
+
+\textbf{Size of the gain.} The gain is about a minute per trip because there was little to avoid: in 2025,
+78\% of choice sets had no option that was cancelled, diverted or an hour late. Our pick matched the on-time
+pick in 54\% of choice sets. Where they differed, ours had 3.1 fewer minutes of regret on average.
+
+\begin{table*}[t]
+  \caption{Travel-day error by subgroup, 2023--2026\,H1 (22.7 million flights). Share: percent of flights. Gain:
+  how much smaller our error is than that of assuming on time, or of the best baseline (linear median
+  regression), with a 95\% interval from 2,000 resamples of whole days. $^*$: Holm-adjusted $p<0.05$ over the 33 subgroup gains
+  tested (\cref{app:significance}). The model ``expects a delay'' when its
+  estimate is over half a minute. Otherwise it says the same as assuming on time. Bad weather: low ceiling or
+  visibility, strong wind, thunderstorm, freezing rain or snow. At 7+ or 0--2 hubs: the largest number of the 30
+  hubs with bad weather in any of the previous 3 hours. $\downarrow$: lower is better; $\uparrow$: higher is
+  better.}
+  \label{tab:subgroups}
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \settowidth{\ciw}{\ci{0.00}{0.00}}%
+  \begin{tabular}{@{}l r rr rr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Error, minutes ($\downarrow$)} & \multicolumn{2}{c}{Gain, minutes ($\uparrow$)} \\
+    \cmidrule(lr){3-4}\cmidrule(l){5-6}
+    Subgroup & Share (\%) & Ours & Assume on time & over assuming on time & over best baseline \\
+    \midrule
+    \csname @@input\endcsname tables/subgroups.tex 
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\textbf{Travel day.} The average error is 20--25 minutes per flight. Ours is lower than every baseline's in every test year:
+0.48--1.15 minutes per flight closer than assuming on time and 0.37--0.95 closer than linear median
+regression, with every interval above zero ($p<0.001$, Holm-corrected), and in 13 of 14 quarters ($p=0.002$). Assuming on time is hard to beat for two reasons. First, cancellations
+and diversions make up 31--40\% of its error, and they can rarely be foreseen for a single flight two hours
+ahead. Second, because most flights arrive on time, the best estimate for 83\% of flights is ``on time,'' the same
+as the schedule. By subgroup (\cref{tab:subgroups}), our model is 3.8 minutes closer when it expects
+a delay (17\% of flights), 3.2 with bad weather at either airport, and 1.4 in the evening. In calm weather
+and in the morning the gain is under 0.3 minutes.
+
+\textbf{Near-ties and smaller airports.} For booking, many choice sets are near-ties. In the pilot's pool of
+two-flight sets where one option had 15+ minutes of regret, 32\% had predicted risks within 0.005 of each
+other. In those sets the label was no better than the on-time pick (43.1 versus 42.8 minutes of regret) and
+barely better than a random pick (44.0; \cref{sec:pilot}). For the travel day, the gain is slightly smaller for
+flights between a hub and an airport outside the 30 hubs (0.61 versus 0.75 minutes). That group includes
+most smaller airports, which the proposal's ethics feedback asked us to watch. The model helps those
+travelers slightly less, though it still beats every baseline for them.

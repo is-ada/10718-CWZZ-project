@@ -1,0 +1,140 @@
+{
+ "sets": 82556,
+ "quarters": [
+  "2024Q1",
+  "2024Q2",
+  "2024Q3",
+  "2024Q4",
+  "2025Q1",
+  "2025Q2",
+  "2025Q3",
+  "2025Q4",
+  "2026Q1",
+  "2026Q2"
+ ],
+ "regret": {
+  "label": 38.2,
+  "on_time_pick": 39.65,
+  "random": 42.41
+ },
+ "label_best_share": 0.554,
+ "disagree": {
+  "share": 0.421,
+  "label": 39.11,
+  "on_time_pick": 42.56,
+  "random": 41.65
+ },
+ "by_quarter": {
+  "2024Q1": {
+   "label": 42.6,
+   "on_time_pick": 45.41,
+   "random": 47.89
+  },
+  "2024Q2": {
+   "label": 36.78,
+   "on_time_pick": 39.05,
+   "random": 41.61
+  },
+  "2024Q3": {
+   "label": 39.46,
+   "on_time_pick": 41.56,
+   "random": 44.84
+  },
+  "2024Q4": {
+   "label": 29.4,
+   "on_time_pick": 30.65,
+   "random": 32.66
+  },
+  "2025Q1": {
+   "label": 37.8,
+   "on_time_pick": 39.7,
+   "random": 40.9
+  },
+  "2025Q2": {
+   "label": 35.55,
+   "on_time_pick": 35.24,
+   "random": 39.68
+  },
+  "2025Q3": {
+   "label": 38.6,
+   "on_time_pick": 40.5,
+   "random": 44.49
+  },
+  "2025Q4": {
+   "label": 40.12,
+   "on_time_pick": 40.65,
+   "random": 44.19
+  },
+  "2026Q1": {
+   "label": 45.45,
+   "on_time_pick": 47.54,
+   "random": 48.31
+  },
+  "2026Q2": {
+   "label": 36.99,
+   "on_time_pick": 38.7,
+   "random": 40.64
+  }
+ },
+ "two_option_sets": 58014,
+ "by_gap": [
+  {
+   "gap": "<0.005",
+   "sets": 18584,
+   "share": 0.32,
+   "label": 43.13,
+   "on_time_pick": 42.77,
+   "random": 43.95,
+   "label_best_share": 0.526
+  },
+  {
+   "gap": "0.005-0.01",
+   "sets": 10738,
+   "share": 0.185,
+   "label": 43.62,
+   "on_time_pick": 43.34,
+   "random": 45.03,
+   "label_best_share": 0.546
+  },
+  {
+   "gap": "0.01-0.02",
+   "sets": 12340,
+   "share": 0.213,
+   "label": 39.37,
+   "on_time_pick": 42.28,
+   "random": 44.47,
+   "label_best_share": 0.567
+  },
+  {
+   "gap": "0.02-0.05",
+   "sets": 12845,
+   "share": 0.221,
+   "label": 38.39,
+   "on_time_pick": 41.54,
+   "random": 45.6,
+   "label_best_share": 0.586
+  },
+  {
+   "gap": ">=0.05",
+   "sets": 3507,
+   "share": 0.06,
+   "label": 35.38,
+   "on_time_pick": 39.85,
+   "random": 45.43,
+   "label_best_share": 0.608
+  }
+ ],
+ "pilot_gaps": {
+  "1": 0.0558,
+  "2": 0.0167,
+  "3": 0.0021,
+  "4": 0.0043,
+  "5": 0.0022,
+  "6": 0.0012
+ },
+ "six_set_draws": {
+  "draws": 200000,
+  "pilot_label": 57.83,
+  "share_label_at_least_pilot": 0.254
+ }
+}

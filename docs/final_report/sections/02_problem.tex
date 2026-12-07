@@ -1,0 +1,43 @@
+% Section 1: Problem and scope (goal, action, deployment setting). ~1 page.
+\textbf{The problem.} Flights on the same route and day can have very different delays. In 2025, a traveler at
+one of 30 large US hubs who booked the flight with the highest on-time rate still had 16.4 minutes of \emph{regret}
+per trip. Regret is the delay they could have avoided by booking the best flight on the same route, date and part
+of the day, counting a cancellation as 7 hours. A delay can cost a traveler a connection, a meeting or a pickup, and a passenger
+whose flight is cancelled or who misses a connection loses about 7.5 hours on average \citep{barnhart2015}. Travelers have two moments
+when better information could help. When booking, they choose among several flights on the same route and day,
+usually by price and departure time. Some sites also show each flight's on-time history. On the day of
+travel, they rely on the airline's status page and the weather to guess how late the flight will be.
+
+\textbf{Users and decisions.} Our user is a traveler flying a domestic nonstop route that starts or ends
+at one of 30 large US hubs. The system would run on a booking site or travel app, and the traveler makes every
+decision. It supports two decisions:
+\begin{itemize}
+  \item \textbf{At booking, 30 days before departure.} The traveler chooses one of the nonstop flights on the
+  same route, date and part of the day (before noon, noon--5\,pm, or evening). We call this group of comparable
+  flights a \emph{choice set}. The system labels one flight in each set ``Most reliable option,'' picked by the
+  model that had the least regret on past quarters (\cref{sec:built}). The traveler may book it or not, and
+  still weighs price and timing.
+  \item \textbf{On the travel day, 2 hours before departure.} The traveler who holds a ticket sees an estimate
+  of how many minutes late the flight will arrive, and can adjust plans: tell the person picking them up,
+  allow more time for a connection, or rebook.
+\end{itemize}
+
+\textbf{Frequency and capacity constraint.} A traveler books one flight per trip, so the system gives
+\emph{one label per choice set}. In 2025 there were 1.5 million choice sets with at least two options
+(median 2, mean 3.1). On the travel day, every ticket holder needs an estimate for their own flight, so there
+is \emph{one estimate per flight} (6.5 million flights in 2025) and no quota. On a stormy day many flights may
+be late, and each traveler still needs their own number. An earlier version warned only the riskiest 5\% of
+flights each day. We dropped this quota after feedback, because whether a traveler is warned should not depend
+on how many other flights are delayed that day.
+
+\textbf{Goal.} At booking, travelers should have less regret per trip than if they booked the flight
+with the highest on-time rate. On the travel day, the delay estimate should be closer to the actual delay than
+what travelers assume today. \Cref{sec:chain} turns both goals into metrics.
+
+\textbf{Deployment setting and data.} Flight outcomes come from the Bureau of Transportation Statistics
+\citep{bts} and hourly weather from NOAA's Local Climatological Data \citep{lcd}. We assume a conservative
+publication lag: each month's outcomes become available 90 days later. A deployed system would therefore be
+retrained once a quarter on the outcomes published by then, and we evaluated it the same way (\cref{sec:selection}).
+Our data covers 63 million flights from January 2016 to June 2026 that start or end at one of the 30 hubs (ATL, DFW, DEN, ORD,
+LAX, JFK, LAS, MCO, MIA, CLT, SEA, PHX, EWR, SFO, IAH, BOS, FLL, MSP, LGA, DTW, PHL, SLC, BWI, DCA, SAN, IAD,
+TPA, BNA, AUS, MDW), with weather at both ends.

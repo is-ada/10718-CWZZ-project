@@ -1,0 +1,25 @@
+Part,Description,Score,Feedback
+Part 1: Revision from your last assignment. ,Revise anything that was flagged in your previous assignment. State what changed and why,Needs Work (1),The temporal timesplits don't quite correspond with what I meant in the feedback. There's no reason why you should just restrict to 2025 timesplits. You can go further back! See link below.
+Part 2 : Current Evaluation setup,"The task metric, with its unit and population.
+The model metric, and the capacity or cost constraint it comes from.
+The validation setting you compute it in, and why that setting is what deployment looks like.
+Why does a model that does best on (2) under (3) do well at (1)?  What would have to be true for that to be wrong?
+
+These must be the same ones you used for your baselines. If you have a good reason to change either, say what changed, why, and re-run your baselines on the new setup so the comparison is still fair. ",Needs Work (1),"Few comments:
+- Task metric: What if the top flight is delayed, but all the other flights in the choice set were also delayed? Then, the top flight might have been the best choice out of all of them. The task metric that might make more sense is regret -- how much worse does your top choice do than the other flights in the choice set
+- Also think about -- you could give the user the best flight, but it is up to them whether they select it or not. Various reasons they might not select it: price, airline, etc. Depending on whether users select the airline or not, the real-world performance on the task might differ"
+Part 3: Modeling Methodology,"How you got from raw data to a trained model: how the data was processed, what features (if any) you built and why, how you handled missing values and outliers, and anything you did to prevent leakage.
+
+Be explicit about what is computed when. Every feature/context/data provided to the model must be computable using only data available at the time of prediction.",Needs Work (1),"Few comments:
+- The temporal timesplit here could be extended back further e.g., using 2024 as timesplit. See here: https://dssg.github.io/triage/dirtyduck/triage_intro/#temporal-crossvalidation"
+Part 4: Models and Hyperparameters explored,"Which model families did you try (including foundation models)? Which ones did you consider but decided not to run?
+
+List everything you ran, not just the ones that worked well.
+
+For each model family: which hyperparameters you tuned, over what range, and how many trials you ran. If you used any defaults for any hyperparameters, state which ones, and why?",Meets Expectations (2),
+Part 6: Model selection methodology,"How did you choose the final model? What did you compare, on what data, using what metric?",Meets Expectations (2),
+Part 7: Results (and comparison to baselines),"A table with your baselines and your ML models, on the same split, using the same metric. 
+
+How much better is your model, and is that enough to deploy? 
+Where does your model do worse than the baseline? Any subsets of the data where the baseline is better? (by time, geography, or other attributes)",Meets Expectations (2),
+,,,Ideas for expanding upon evaluation in the next iteration?

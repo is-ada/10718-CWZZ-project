@@ -1,0 +1,13 @@
+set,option,cancelled,diverted,arrival_delay_minutes,effective_minutes,regret_minutes
+1,A,False,False,-7.0,0.0,0.0
+1,B,False,False,42.0,42.0,42.0
+2,A,False,False,23.0,23.0,18.0
+2,B,False,False,5.0,5.0,0.0
+3,A,False,False,16.0,16.0,0.0
+3,B,False,False,32.0,32.0,16.0
+4,A,False,False,83.0,83.0,39.0
+4,B,False,False,44.0,44.0,0.0
+5,A,False,False,-19.0,0.0,0.0
+5,B,False,False,143.0,143.0,143.0
+6,A,False,False,189.0,189.0,186.0
+6,B,False,False,3.0,3.0,0.0

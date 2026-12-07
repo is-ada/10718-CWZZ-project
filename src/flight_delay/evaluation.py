@@ -36,7 +36,12 @@ import pandas as pd
 
 from .dataset import DEFAULT_DATA, feature_columns
 
-LABEL_COLUMNS = ["is_cancelled", "is_diverted", "delay_class", "delay_label_eligible"]
+LABEL_COLUMNS = ["is_cancelled", "is_diverted", "delay_class", "delay_label_eligible", "arrival_delay_minutes"]
+# Minutes a traveler loses when the flight never arrives as booked (cancelled or diverted): fixed
+# before any revised result was computed. Passenger-delay studies put the average loss per disrupted
+# passenger at about 7.5 h (Barnhart et al., NEXTOR 2015); L = 180 is reported as a sensitivity.
+NO_ARRIVAL_MINUTES = 420
+MINUTES_SENSITIVITY = {"": NO_ARRIVAL_MINUTES, "_L180": 180}
 DELAY_PROBABILITIES = ["p_delay_lt15", "p_delay_15_59", "p_delay_ge60"]
 
 
@@ -59,7 +64,18 @@ def add_outcome(df):
     known = cancelled | diverted | df.delay_class.notna()
     disrupted = cancelled | diverted | df.delay_class.eq(2).fillna(False).astype(bool)
     df["disrupted"] = disrupted.where(known).astype("float")
+    if "arrival_delay_minutes" in df:  # minutes late at arrival (early = 0); NaN when it never arrived
+        df["no_arrival"] = (cancelled | diverted).astype(float).where(known)
+        df["lateness"] = pd.to_numeric(df.arrival_delay_minutes, errors="coerce").clip(lower=0).where(~(cancelled | diverted))
     return df
+
+
+def effective_minutes(df, no_arrival_minutes=NO_ARRIVAL_MINUTES):
+    """Traveler-time cost of a flight: minutes late at arrival (early counts as 0), capped at
+    ``no_arrival_minutes`` (a delay cannot cost more than not arriving); a cancellation or diversion
+    costs ``no_arrival_minutes``. NaN when the outcome is unknown."""
+    late = df.lateness.clip(upper=float(no_arrival_minutes))
+    return late.where(df.no_arrival.ne(1), float(no_arrival_minutes)).where(df.disrupted.notna())
 
 
 def disruption_probability(probabilities):
@@ -96,12 +112,16 @@ def choice_sets(df, min_options=2, by_period=False):
     return df[size.ge(min_options)].assign(choice_set=lambda d: d.groupby(keys, observed=True).ngroup())
 
 
-def choice_top1(df, risk, tiebreak=None):
+def choice_top1(df, risk, tiebreak=None, minutes=True):
     """Book the lowest-risk flight in each choice set (k = 1 per set).
 
     The pick is made without looking at outcomes; a pick whose outcome is
     unknown is then left unscored. The uninformed (average option) and oracle
     (best option in hindsight) references use each set's known outcomes.
+    Regret compares the pick with the best option of its set in hindsight:
+    ``binary_regret`` = disrupted(pick) - min disrupted (its mean is picked minus oracle rate), and,
+    when ``df`` carries arrival minutes, ``minutes_regret`` = effective minutes of the pick minus the
+    set's minimum (cancellation/diversion = NO_ARRIVAL_MINUTES; one column per MINUTES_SENSITIVITY).
     Returns (summary, picks) where picks has one row per scored choice set.
     """
     risk = pd.Series(np.asarray(risk, dtype=float), index=df.index)
@@ -111,6 +131,16 @@ def choice_top1(df, risk, tiebreak=None):
     picks = df.loc[order.drop_duplicates("choice_set").index, ["choice_set", "flight_date", "flight_id", "disrupted"]]
     by_set = df.groupby("choice_set").disrupted
     picks = picks.assign(set_average=picks.choice_set.map(by_set.mean()), set_best=picks.choice_set.map(by_set.min()))
+    picks["binary_regret"] = picks.disrupted - picks.set_best
+    with_minutes = minutes and "lateness" in df
+    if with_minutes:
+        for tag, L in MINUTES_SENSITIVITY.items():
+            m = effective_minutes(df, L)
+            by_set_m = m.groupby(df.choice_set)
+            best = picks.choice_set.map(by_set_m.min())
+            picks[f"minutes{tag}"] = m.loc[picks.index].to_numpy()
+            picks[f"minutes_regret{tag}"] = picks[f"minutes{tag}"] - best
+            picks[f"minutes_random_regret{tag}"] = picks.choice_set.map(by_set_m.mean()) - best
     scored = picks[picks.disrupted.notna()]
     summary = {
         "choice_sets": int(len(scored)),
@@ -120,7 +150,13 @@ def choice_top1(df, risk, tiebreak=None):
         "oracle_pick_rate": float(scored.set_best.mean()),
         "relative_reduction_vs_uninformed": float(1 - scored.disrupted.mean() / scored.set_average.mean()),
         "picks_unscored_unknown_outcome": int(len(picks) - len(scored)),
+        "binary_regret": float(scored.binary_regret.mean()),
     }
+    if with_minutes:
+        for tag in MINUTES_SENSITIVITY:
+            summary[f"picked_minutes{tag}"] = float(scored[f"minutes{tag}"].mean())
+            summary[f"minutes_regret{tag}"] = float(scored[f"minutes_regret{tag}"].mean())
+            summary[f"uninformed_minutes_regret{tag}"] = float(scored[f"minutes_random_regret{tag}"].mean())
     return summary, scored
 
 

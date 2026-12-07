@@ -1,0 +1,50 @@
+method,minutes_regret
+lightgbm trial 07,14.95953092698618
+lightgbm trial 16,15.200588976420065
+lightgbm trial 08,15.263470068506969
+"lightgbm default, history-only features",15.278312216427617
+lightgbm trial 03,15.32995907216818
+lightgbm trial 01,15.336721292955316
+lightgbm trial 14,15.346265955625695
+lightgbm tweedie trial 06,15.458627965763494
+random forest leaf=500 max_features=0.1,15.532492668061067
+lightgbm trial 02,15.536113633414965
+lightgbm trial 18,15.595082189630563
+lightgbm trial 09,15.624384910070575
+lightgbm default params,15.629816218017668
+lightgbm L2 regression default params,15.661808735609366
+lightgbm trial 05,15.698827938485717
+lightgbm tweedie trial 04,15.702845061886554
+logistic C=0.01,15.705534788941065
+lightgbm trial 13,15.709734275552094
+random forest leaf=500 max_features=0.3,15.715708653237023
+lightgbm trial 11,15.721053703125879
+logistic C=1.0,15.771871396321684
+lightgbm tweedie trial 03,15.776210744360743
+lightgbm trial 00,15.785554673959151
+lightgbm trial 06,15.786404024667396
+logistic C=10.0,15.807730833776798
+logistic C=0.1,15.824642903863985
+lightgbm tweedie default params,15.867432055402853
+random forest leaf=50 max_features=0.1,15.905733236146133
+lightgbm trial 04,15.911997842327096
+lightgbm trial 17,15.967737466982483
+lightgbm trial 19,15.967991861753765
+lightgbm tweedie trial 05,15.979328050825233
+random forest leaf=50 max_features=0.3,16.015429258680832
+lightgbm trial 10,16.022156729650376
+lightgbm tweedie trial 02,16.129791391805664
+A5 historical average delay,16.23210250567837
+"Cm logistic regression, expected minutes (baseline)",16.244401325656725
+C logistic regression (baseline),16.24760659609121
+lightgbm tweedie trial 01,16.251720801204495
+A1 published on-time %,16.252045405519056
+"mlp (128, 64) alpha=0.0001",16.28305041443096
+lightgbm trial 12,16.334646396963954
+"mlp (256, 128) alpha=0.001",16.345838751674677
+lightgbm trial 15,16.359619662157822
+A2 major-disruption frequency,16.370288174637736
+"mlp (64,) alpha=0.0001",16.43728393944735
+A3 earliest departure,16.48068317570303
+lightgbm tweedie trial 00,16.547627510929487
+lightgbm tweedie trial 07,16.72452443227163

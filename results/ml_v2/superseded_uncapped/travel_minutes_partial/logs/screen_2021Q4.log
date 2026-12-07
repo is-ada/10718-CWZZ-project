@@ -1,0 +1,13 @@
+[     24s] screen 2021Q4 years=1.0: fit 2,094,643 test 1,551,385
+[     63s]   lightgbm tweedie trial 07: RMSE 70.958 MAE 31.136 (39s, trees 2)
+[     84s] screen 2021Q4 years=2.0: fit 2,100,869 test 1,551,385
+[    154s]   lightgbm tweedie trial 03: RMSE 69.899 MAE 27.445 (70s, trees 169)
+[    205s]   lightgbm tweedie trial 05: RMSE 70.033 MAE 26.495 (51s, trees 83)
+[    230s] screen 2021Q4 years=3.0: fit 2,102,211 test 1,551,385
+[    278s]   lightgbm tweedie trial 00: RMSE 70.566 MAE 26.026 (31s, trees 24)
+[    323s]   lightgbm tweedie trial 01: RMSE 70.331 MAE 25.162 (45s, trees 47)
+[    360s]   lightgbm tweedie trial 02: RMSE 70.385 MAE 25.082 (37s, trees 45)
+[    402s]   lightgbm tweedie trial 06: RMSE 70.129 MAE 25.115 (41s, trees 132)
+[    439s]   lightgbm tweedie default params: RMSE 70.177 MAE 25.425 (37s, trees 71)
+[    503s]   lightgbm L2 reference: RMSE 70.730 MAE 27.605 (64s, trees 563)
+[    547s]   lightgbm Huber reference: RMSE 71.605 MAE 21.797 (44s, trees 208)

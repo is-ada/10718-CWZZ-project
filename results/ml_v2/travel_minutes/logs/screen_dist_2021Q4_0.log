@@ -1,0 +1,4 @@
+[     36s] screen 2021Q4 years=5.0: fit 2,102,299 test 1,551,385
+[   1466s]   lightgbm distribution trial 00: RMSE 67.634 MAE 19.228 (1430s, trees 308)
+[   2637s]   lightgbm distribution trial 01: RMSE 67.369 MAE 19.228 (1172s, trees 255)
+[   3597s]   lightgbm distribution trial 02: RMSE 67.551 MAE 19.221 (959s, trees 221)

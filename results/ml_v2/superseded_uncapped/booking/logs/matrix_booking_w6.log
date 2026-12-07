@@ -1,0 +1,43 @@
+[     34s] 2022Q4 booking: fit 2,100,623 calibration 1,559,930 test 1,553,486
+[    148s]   lightgbm trial 07: 115s, trees 276
+[    261s]   lightgbm trial 16: 113s, trees 127
+[    309s] 2022Q4 booking: fit 2,102,087 calibration 1,559,930 test 1,553,486
+[    428s]   lightgbm default params: 112s, trees 177
+[    531s]   lightgbm tweedie trial 06: 103s, trees 158
+[    583s]   logistic C=0.01: 52s
+[    759s]   random forest leaf=500 max_features=0.1: 176s
+[    853s]   mlp (128, 64) alpha=0.0001: 94s
+[    946s] 2022Q4 booking: fit 2,103,013 calibration 1,559,930 test 1,553,486
+[   1151s]   lightgbm trial 08: 205s, trees 253
+[   1239s]   lightgbm tweedie trial 04: 88s, trees 27
+[   1402s]   lightgbm trial 03: 163s, trees 160
+[   1417s] matrix booking 2022Q4 done in 1417s
+[   1451s] 2024Q4 booking: fit 2,099,591 calibration 1,640,908 test 1,656,897
+[   1492s]   lightgbm trial 07: 40s, trees 15
+[   1564s]   lightgbm trial 16: 72s, trees 29
+[   1618s] 2024Q4 booking: fit 2,101,043 calibration 1,640,908 test 1,656,897
+[   1694s]   lightgbm default params: 67s, trees 34
+[   1815s]   lightgbm tweedie trial 06: 120s, trees 187
+[   1868s]   logistic C=0.01: 53s
+[   2044s]   random forest leaf=500 max_features=0.1: 176s
+[   2103s]   mlp (128, 64) alpha=0.0001: 59s
+[   2181s] 2024Q4 booking: fit 2,100,909 calibration 1,640,908 test 1,656,897
+[   2255s]   lightgbm trial 08: 74s, trees 28
+[   2336s]   lightgbm tweedie trial 04: 81s, trees 21
+[   2550s]   lightgbm trial 03: 214s, trees 225
+[   2566s] matrix booking 2024Q4 done in 1148s
+[   2600s] 2020Q3 booking: fit 2,103,405 calibration 1,676,712 test 981,955
+[   2645s]   lightgbm trial 07: 46s, trees 20
+[   2709s]   lightgbm trial 16: 63s, trees 19
+[   2740s] 2020Q3 booking: fit 2,103,328 calibration 1,676,712 test 981,955
+[   2812s]   lightgbm default params: 64s, trees 15
+[   2904s]   lightgbm tweedie trial 06: 92s, trees 116
+[   2956s]   logistic C=0.01: 52s
+[   3117s]   random forest leaf=500 max_features=0.1: 161s
+[   3169s]   mlp (128, 64) alpha=0.0001: 52s
+[   3216s] 2020Q3 booking: fit 2,103,328 calibration 1,676,712 test 981,955
+[   3295s]   lightgbm trial 08: 79s, trees 45
+[   3368s]   lightgbm tweedie trial 04: 73s, trees 22
+[   3446s]   lightgbm trial 03: 78s, trees 16
+[   3453s] matrix booking 2020Q3 done in 888s
+[   3453s] matrix booking: quarters not finished (failed or still running elsewhere): ['2020Q2', '2021Q1', '2021Q2', '2021Q3', '2021Q4']

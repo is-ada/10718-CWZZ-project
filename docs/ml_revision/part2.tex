@@ -1,0 +1,120 @@
+% Drop-in replacement for part2.tex; uses the existing main.tex preamble.
+% Scope is intentionally preserved: a randomized stated-choice study, not paid bookings.
+% Power numbers are preliminary estimates, reproduced by
+% python scripts/field_power.py results/ml_v2/field_power  (2025 booking choice sets built by
+% scripts/field_power_sets.py): random 17.88, ML 14.98, c=0.25 -> 0.71 min (4.0%); K=20, 200 sets/wk,
+% 300/arm/wk -> 21 weeks, 6,300/arm, power 0.818; realistic 4 weeks (80/arm, 168 sets) -> MDE 10.0 min.
+
+We would test the booking recommendation on a flight-choice website.
+Participants would see real upcoming flights and fares, choose a flight,
+and we would later score what happened to it. Because no tickets are purchased,
+this is a preliminary decision study; confirming benefits in deployment would
+require a trial during actual bookings. We focus on booking, not the
+travel-day delay estimate.
+
+\textbf{1. Causal question.}
+Among US adults who have taken a domestic flight in the past year, does adding
+our model's reliability label help them choose flights with less avoidable
+delay, compared with showing the same flight list without the label?
+
+Each question would
+show at least two nonstop flights on the same route, date, and departure
+period, using the 30 hubs in Part~1. Flights would depart 28--34 days after the
+question is shown. We would record fares and available published on-time
+percentages when preparing the questions. These are assigned trip scenarios,
+not necessarily trips that participants intend to take.
+
+\textbf{2. Unit of randomization.}
+We would randomly assign each \emph{participant} to one of two groups.
+Each block of four recruits would have two in each group, using a recorded
+random seed. Each person would answer 20 questions and stay in the same group.
+This prevents exposure to the label from influencing later control answers.
+Both groups would receive questions drawn from the same weekly flight pool.
+
+\textbf{3. Trial arms.}
+The control group would see flights listed by departure time, with airline,
+flight number, departure and arrival times, fare, and the available on-time
+percentage. This approximates the information available during booking.
+The treatment group would see the identical list, plus a label on one flight:
+``Lowest predicted disruption risk among these flights.'' The label would use
+the selected booking model from Part~1, binary LightGBM trial~08. A disruption
+means cancellation, diversion, or arrival at least 60 minutes late. We would
+not change the order of flights or add other recommendations.
+
+\textbf{4. Primary outcome: avoidable delay of the chosen flight.}
+For each flight, we would use the delay score from Part~1: arrival delay in
+minutes, with early arrivals scored as zero and delays capped at 420.
+Cancellations and diversions receive a fixed penalty of 420; this is a scoring
+rule, not a measurement of the passenger's actual delay. The outcome is
+\[
+\text{regret} = \text{chosen flight's score}
+                 - \text{lowest score in its set}.
+\]
+For example, choosing a flight that arrives 50 minutes late when the best
+alternative arrives 10 minutes late gives 40 minutes of regret. Lower is better.
+We would obtain outcomes from BTS after the flights have operated.
+
+We would compare the groups as assigned, including choices that ignore the
+label. The analysis would compare choices within the same flight set and
+account for repeated answers by one person and shared conditions on a departure
+date: choice-set fixed effects and standard errors clustered by participant
+and departure date. We would specify the analysis before seeing outcomes.
+
+\textbf{5. Secondary outcomes.}
+We would report how often each group chooses the recommended flight, the
+disruption rate of chosen flights, and their fare premium over the cheapest
+option. The fare premium checks whether reliability gains come at a large cost.
+We would also ask treatment participants whether they trusted the label and
+why they ignored it, if applicable.
+
+\textbf{6. Power and sample size.}
+We plan for 80\% power with a two-sided 5\% significance threshold. Our
+preliminary calculations use the 2025 choice sets, 20 choices per participant,
+and flights spread across seven departure dates per week. They are planning
+estimates, not evidence of an effect on users.
+
+In the historical data, choosing an option at random gave 17.9 minutes of
+regret on average; always following the model gave 15.0. For planning, suppose
+the label changes one quarter of decisions to following the recommendation,
+while the rest behave as in the control group. Under this simplified assumption,
+the expected reduction is $0.25(17.9-15.0) \approx 0.7$ minutes per choice,
+about 4\%. This is an assumption about how choices change, not an observed
+uptake rate. It may be optimistic because real control participants can use
+price, schedule, and on-time information rather than choose randomly.
+
+\begin{itemize}
+  \item \emph{What we can realistically recruit.} At 20 participants per arm
+  and about 42 new flight sets per week, four weeks gives 80 participants per
+  arm and 168 sets. The preliminary minimum detectable effect is about
+  10 minutes per choice, much larger than the expected 0.7-minute effect.
+  This scale can test the procedure and describe uptake, but is unlikely to
+  establish a reduction in regret.
+  \item \emph{What detecting the expected effect would require.}
+  \textbf{To detect a 0.7-minute reduction in regret per choice at 80\% power,
+  our preliminary estimate is 6,300 participants per arm, each answering
+  20 questions.} This is well beyond our current capacity.
+\end{itemize}
+
+Recruitment time excludes waiting for the last flights and their BTS outcomes.
+Before scaling up, we would check power using observed control choices,
+repeated responses, and variation across flight sets.
+
+\textbf{7. Risks and how we would address them.}
+\begin{itemize}
+  \item \emph{Hypothetical choices may differ from purchases.} We would show
+  real fares and recruit recent flyers. A later trial would need actual
+  travelers and confirmation of their purchases to establish travel benefits.
+  \item \emph{Weather or particular routes may dominate the result.} We would
+  use the same flight pool for both groups, sample multiple routes and departure
+  dates, and account for shared departure dates in the analysis.
+  \item \emph{Missing or changed flights.} We would use reporting airlines and
+  check schedule changes. A missing record would not automatically count as a
+  cancellation: we would verify its status. If any option remained unscorable,
+  we would mark that set missing for both groups, report the losses, and check
+  how best- and worst-case missing outcomes change the result.
+  \item \emph{Participants may try to give the answer we want.} Recruitment
+  would not emphasize the model. Eligibility and attention checks, including
+  excluding people familiar with the project, would precede random assignment.
+  \item \emph{Selective reporting.} We would preregister outcomes, assignment,
+  exclusions, and analysis, and report missing responses by group.
+\end{itemize}

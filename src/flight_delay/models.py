@@ -9,6 +9,8 @@ enters through the flight-level rates instead).
 """
 from __future__ import annotations
 
+import os
+
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
@@ -21,6 +23,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from .baselines import ADVERSE_CONDITIONS, departure_minutes, weather_checklist_score
+from .evaluation import effective_minutes
 from .features import HISTORY_FEATURES
 from .ml_features import extra_columns
 from .weather import WEATHER_FEATURES
@@ -65,7 +68,8 @@ def numeric_columns(X):
 class LGBM:
     """LightGBM binary classifier; categories frozen at fit time (unseen -> missing)."""
 
-    def __init__(self, params=None, n_estimators=2000, early_stopping=100, threads=12, seed=718):
+    def __init__(self, params=None, n_estimators=2000, early_stopping=100, threads=None, seed=718):
+        threads = threads or int(os.environ.get("CWZZ_THREADS", 12))
         self.params = {"objective": "binary", "learning_rate": 0.05, "num_leaves": 63, "min_child_samples": 200,
                        "feature_fraction": 0.8, "bagging_fraction": 0.8, "bagging_freq": 1, "lambda_l2": 1.0,
                        "max_cat_to_onehot": 4, "cat_smooth": 10, "verbose": -1, "num_threads": threads, "seed": seed,
@@ -121,7 +125,7 @@ class SklearnModel:
             model = RandomForestClassifier(n_estimators=self.params.get("n_estimators", 200),
                                            min_samples_leaf=self.params.get("min_samples_leaf", 200),
                                            max_features=self.params.get("max_features", "sqrt"),
-                                           n_jobs=12, random_state=718)
+                                           n_jobs=int(os.environ.get("CWZZ_THREADS", 12)), random_state=718)
         elif self.kind == "mlp":
             model = MLPClassifier(hidden_layer_sizes=self.params.get("hidden", (128, 64)), alpha=self.params.get("alpha", 1e-4),
                                   batch_size=4096, learning_rate_init=1e-3, max_iter=self.params.get("max_iter", 30),
@@ -142,6 +146,15 @@ class SklearnModel:
         return self.pipeline.predict_proba(self._clip(X))[:, 1]
 
 
-def target(df):
-    known = df.disrupted.notna()
-    return known, df.loc[known, "disrupted"].astype(int).to_numpy()
+def target(df, kind="binary"):
+    """Training target. ``binary``: disrupted (cancelled, diverted or arrival >= 60 min late).
+    ``minutes``: effective minutes (arrival lateness, early = 0; cancelled/diverted =
+    evaluation.NO_ARRIVAL_MINUTES), for regression objectives such as Tweedie."""
+    if kind == "binary":
+        known = df.disrupted.notna()
+        return known, df.loc[known, "disrupted"].astype(int).to_numpy()
+    if kind == "minutes":
+        y = effective_minutes(df)
+        known = y.notna()
+        return known, y[known].to_numpy(dtype=float)
+    raise ValueError(kind)

@@ -1,0 +1,8 @@
+[     41s] 2022Q2 years=5.0: fit 2,102,525 calibration 1,533,579 test 1,586,741
+[    384s]   lightgbm L1 trial 02: 343s, trees 173
+[    487s]   lightgbm L1 trial 00: 103s, trees 18
+[    490s] matrix 2022Q2 done in 490s (2 groups)
+[    563s] 2023Q2 years=5.0: fit 2,102,977 calibration 1,537,931 test 1,594,396
+[   3397s]   lightgbm L1 trial 02: 2834s, trees 2598
+[   3950s]   lightgbm L1 trial 00: 554s, trees 2167
+[   3952s] matrix 2023Q2 done in 3462s (2 groups)

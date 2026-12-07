@@ -1,0 +1,303 @@
+% Part 1 body (concise). Numbers: results/ml_v2 (scripts/run_revision2.sh, run_travel_l1.sh, run_travel_dist.sh).
+The ML-solution feedback marked the temporal splits (Parts 1 and 3) and the task metric (Part 2)
+as Needs Work.
+\Cref{tab:changes} summarizes the revisions; every model and baseline was re-run, so these numbers
+replace the previous ones.
+
+\begin{table}[h]
+  \caption{Feedback and revisions.}
+  \label{tab:changes}
+  \centering
+  \small
+  \begin{tabular}{@{}P{0.30\columnwidth}P{0.64\columnwidth}@{}}
+    \toprule
+    Feedback & Revision \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    Splits limited to 2025; go further back (triage)
+      & Every model retrained for each quarter 2019--2026\,H1; a configuration chosen for every
+        test quarter from 2022 on, only on earlier published quarters (\cref{sec:tcv}). \\
+    Task metric: regret against the choice set
+      & Booking: regret of the booked flight, in minutes (\cref{sec:metrics}). \\
+    \rowcolor[HTML]{EFEFEF}
+    Travelers may not book the recommendation
+      & Task metric defined on the booked flight; actual choices will be measured in
+        Parts 2--3. \\
+    Regression on delay minutes?
+      & Travel day now estimates delay minutes; regression and classification compared
+        (\cref{sec:results}). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Temporal cross-validation}
+\label{sec:tcv}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/train_val_test.pdf}
+  \caption{Train, validation and test for one test quarter (travel day, 2025\,Q1). (a)~Each of the 14
+  configurations is scored on the 15 validation quarters already published when the 2025\,Q1 model is
+  built; the one with the lowest mean MAE is chosen, and only its 2025\,Q1 model is tested. COVID
+  quarters are not used and 2024\,Q4 is not yet published. (b)~Every quarterly model, for a validation
+  quarter or the test quarter, is built the same way: about 2.1M flights sampled from the
+  configuration's window (500k for linear models), early stopping on the next 91 days (part of
+  training; LightGBM only), a 90-day label gap, then scoring on all flights of its quarter. Every other test quarter repeats (a) and (b) with all
+  dates moved; going back to 2024, 2023 and 2022, fewer validation quarters are published
+  (\cref{tab:backtest}).}
+  \label{fig:frames}
+\end{figure*}
+
+Previously we screened hyperparameters on one fold (2024\,Q1), selected on 2024 and tested on 2025.
+Following triage's temporal cross-validation \citep{triage}, every candidate and baseline is now
+retrained for each of the 30 quarters from 2019\,Q1 to 2026\,Q2, exactly as it would have been
+deployed. Each quarterly model uses only outcomes already published (90-day BTS lag; 120 days for
+booking, which is made 30 days ahead) and holds out the last 91 published days for early stopping.
+Its training window is 1--5 years, starting no earlier than April 2017 (May for booking), when the
+365-day history features become complete. Each LightGBM fit uses about 2.1M flights sampled
+uniformly from its window (7\% of a five-year window) and early-stops on the 1.5--1.8M flights of its
+91 days (a 500k sample when stopping on the MAE of the median); logistic, forest, MLP and linear
+models use a 500k subsample and do not use these 91 days.
+For a quarter starting at $T$, the available-label cutoff
+is $B=T-\ell$ days ($\ell=90$ for travel day, 120 for booking). The fitting set spans
+$[\max(F,B-91\text{ days}-W),B-91\text{ days})$, where $W$ is the configuration's training window
+and $F$ its earliest training date. The next 91 days, $[B-91\text{ days},B)$, are held out for
+early stopping. The model is then scored on all flights (booking: all choice sets) of the quarter
+$[T,T+3\text{ months})$:
+a validation score when that quarter is used to choose a configuration, a test score when it is the
+quarter being predicted.
+
+We then choose and test one quarter at a time (\cref{fig:frames}). For each test quarter, the
+configuration is the one with the lowest equal-weight mean of its quarterly model metric over the
+\emph{validation quarters}: the non-COVID quarters already published when that quarter's model is
+built. Its model for that quarter gives the test score. The next quarter repeats the choice, adding
+any quarter published in the meantime. We pool the test quarters by calendar year; 2023, 2024, 2025 and 2026\,H1
+are the clean test years. The same rule applied to all 22 published non-COVID quarters gives the
+models we would deploy next: binary LightGBM trial~08 for booking and distribution model trial~09
+(14 delay ranges, early stopping on the MAE of the median) for the travel day. \textbf{What we hold
+out is the future}: no outcome from a test quarter is used to shortlist configurations, choose its
+configuration, or fit or early-stop its model. Airports are not held out; the same 30 hubs are used
+throughout.
+
+For example, the selected 2025 models both use a five-year window. For 2025\,Q1, travel day fits on
+July 5, 2019--July 3, 2024 (2.1M of the window's 29M flights), early-stops on July 4--October 2,
+2024, and tests on January 1--March 31, 2025. Booking fits on June 5, 2019--June 3, 2024 and
+early-stops on June 4--September 2, 2024, with the same test quarter. The 2025\,Q1 configuration is
+chosen on 15 validation quarters, 2019 and 2022\,Q1--2024\,Q3 (14, through 2024\,Q2, for booking);
+2025\,Q2 adds one more. The 91-day early-stopping window is part of fitting one model, not a
+validation set for choosing among configurations.
+
+\textbf{Earlier test years.} The 2024, 2023 and 2022 test scores come from the same two steps with
+every date moved back (\cref{tab:backtest}). The validation quarters of a test quarter are the
+non-COVID quarters from 2019\,Q1 up to two quarters before it (three for booking), so earlier test
+quarters are chosen on fewer of them: 11 for 2024\,Q1, 7 for 2023\,Q1 and only the four 2019 quarters
+for 2022\,Q1. A test quarter's outcomes never enter its own choice; once published, they become
+validation quarters for later test quarters. \Cref{tab:frames} pools each year's quarterly test scores.
+
+\begin{table}[t]
+  \caption{How each test year is obtained, shown for its first quarter (travel day; booking's
+  validation count in parentheses). The selected model (five-year window, starting no earlier than
+  April 2017) is fit on the dates shown, early-stops on the next 91 days (July 4--October 2), and is
+  tested on January--March. Each later quarter of the year adds one validation quarter and moves
+  every window three months later. $^\dagger$Supplementary year.}
+  \label{tab:backtest}
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{@{}l l r l l@{}}
+    \toprule
+    Test & Validation quarters & $n$ & Fit on & Chosen \\
+    \midrule
+    2022\,Q1$^\dagger$ & 2019 & 4 (4) & Apr 2017--Jul 2021 & Dist 09 \\
+    2023\,Q1 & 2019, 2022\,Q1--Q3 & 7 (6) & Jul 2017--Jul 2022 & Dist 09 \\
+    2024\,Q1 & 2019, 2022\,Q1--2023\,Q3 & 11 (10) & Jul 2018--Jul 2023 & Dist 09 \\
+    2025\,Q1 & 2019, 2022\,Q1--2024\,Q3 & 15 (14) & Jul 2019--Jul 2024 & Dist 00 \\
+    2026\,Q1 & 2019, 2022\,Q1--2025\,Q3 & 19 (18) & Jul 2020--Jul 2025 & Dist 00 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+COVID quarters (2020--2021, with disruption from 3.0\% to 20.5\%) are evaluated but never used by the
+selection rule. The one exception is stage-1 screening, which only builds the shortlist; it uses
+2021\,Q3--Q4, when traffic and disruption were back in the normal range. Because 2021\,Q4 was not yet published when
+2022 began, 2022 is only a supplementary test year. The previous final model (LightGBM trial~03, chosen
+on 2024 outcomes) can be selected only if screening shortlists it on its own.
+
+\subsection{One task metric and one model metric}
+\label{sec:metrics}
+
+\begin{table*}[t]
+  \caption{Task and model metrics. Effective minutes: minutes late at arrival (early $=0$, capped at
+  $L$), or $L=420$ if cancelled or diverted. Each model metric is its per-quarter value, averaged with equal
+  weight over the selection quarters. Both task and model metrics are lower-is-better ($\downarrow$).}
+  \label{tab:metrics}
+  \centering
+  \small
+  \begin{tabular}{@{}P{0.08\textwidth}P{0.50\textwidth}P{0.37\textwidth}@{}}
+    \toprule
+    Decision & Task metric (unit; population; constraint) & Model metric \\
+    \midrule
+    \rowcolor[HTML]{EFEFEF}
+    Booking & \textbf{Regret of the booked flight} ($\downarrow$): its effective minutes minus the minimum over its
+      choice set (minutes per trip; all sets of $\ge 2$ nonstop flights with the same route, date and
+      departure period, 1.5M in 2025; one recommendation per set, 30 days ahead)
+      & The same regret for the \emph{recommended} flight, assuming it is booked \\
+    Travel day & \textbf{Error of the delay estimate} ($\downarrow$): mean absolute error, in minutes per
+      flight, of the effective minutes estimated 2 hours before departure (all flights touching the 30
+      hubs, 6.5M in 2025; one estimate per flight)
+      & The same MAE \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+  \caption{Test quarters pooled by year; each quarter's configuration is chosen only on earlier published
+  quarters. Booking: regret
+  (minutes per trip). Travel day: MAE of the delay estimate (minutes per flight). Lower is better for
+  both. $\Delta$: paired difference with a 95\% interval from 2,000 resamples of whole days. The best
+  baseline is chosen by the same rule: in every quarter it was the logistic baseline (booking) and
+  linear median regression (travel day). Tweedie: LightGBM Tweedie regression (reference settings;
+  with a number, random trial); LGBM 08: binary LightGBM trial 08; Dist: distribution model (00
+  hand-set, 09 random trial). $^\dagger$Supplementary year (chosen mostly on 2019). $^\ddagger$Q1 Tweedie,
+  Q2 random forest, Q3--Q4 logistic regression ($C=10$).}
+  \label{tab:frames}
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}l l r r l l | l r r l l@{}}
+    \toprule
+    & \multicolumn{5}{c|}{Booking: minutes regret per trip ($\downarrow$)} & \multicolumn{5}{c}{Travel day: MAE of the delay estimate ($\downarrow$)} \\[4pt]
+    \cmidrule(lr){2-6}\cmidrule(lr){7-11}
+    \addlinespace[2pt]
+    Year & Selected & ML & Base & $\Delta$ vs base & $\Delta$ vs on-time \% & Selected & ML & Base & $\Delta$ vs base & $\Delta$ vs schedule \\
+    \midrule
+    \rowcolor[HTML]{F7F7F7}
+    2022$^\dagger$ & Tweedie 06 & 18.32 & 18.51 & $-$0.19 [$-$0.53, +0.20] & $-$0.19 [$-$0.56, +0.23] & Dist 09 & 25.69 & 26.31 & $-$0.62 [$-$0.83, $-$0.45] & $-$0.74 [$-$0.97, $-$0.55] \\
+    2023 & Mixed$^\ddagger$ & 14.40 & 14.93 & $-$0.53 [$-$0.68, $-$0.37] & $-$0.76 [$-$0.93, $-$0.59] & Dist 09 & 20.34 & 20.82 & $-$0.48 [$-$0.60, $-$0.36] & $-$0.56 [$-$0.68, $-$0.44] \\
+    2024 & LGBM 08 & 14.09 & 15.11 & $-$1.02 [$-$1.21, $-$0.82] & $-$1.39 [$-$1.59, $-$1.19] & Dist 09 & 21.43 & 21.80 & $-$0.37 [$-$0.52, $-$0.21] & $-$0.48 [$-$0.66, $-$0.31] \\
+    2025 & LGBM 08 & 14.98 & 16.19 & $-$1.20 [$-$1.34, $-$1.07] & $-$1.42 [$-$1.56, $-$1.29] & Dist 00 & 23.29 & 23.82 & $-$0.52 [$-$0.61, $-$0.44] & $-$0.71 [$-$0.83, $-$0.59] \\
+    2026\,H1 & LGBM 08 & 15.31 & 16.59 & $-$1.28 [$-$1.58, $-$1.02] & $-$1.32 [$-$1.54, $-$1.13] & Dist 00 & 25.34 & 26.28 & $-$0.95 [$-$1.49, $-$0.55] & $-$1.15 [$-$1.77, $-$0.66] \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}
+
+\textbf{Booking: regret in minutes.} Counted as 0/1 outcomes, mean regret equals the picked-flight
+disruption rate minus a constant (the oracle rate), so it changes no comparison. In 2025, 2.5\% of
+choice sets had every option disrupted and 78.2\% had none. Minutes, unlike 0/1 outcomes, separate a
+70-minute delay from a cancellation. A cancellation or diversion counts as $L=420$ minutes, about the
+7.5 hours an average disrupted passenger loses \citep{barnhart2015}; $L=180$ gives the same
+conclusions.
+
+\textbf{Travel day: from a 5\% warning to a delay estimate.} The previous warning used a threshold
+that would have flagged 5\% of normal flights in the same quarter a year earlier. That 5\% was our own
+choice, not a measured traveler tolerance. The realized false-alarm rate also drifted outside the
+3--7\% band in 2023, 2024 and 2025 (up to 9.8\%), and a 0/1 warning treats a 60-minute delay like a
+cancellation. The system now tells the traveler how late the flight is expected to arrive, which needs
+no threshold. We score this estimate by the mean absolute error, $\mathrm{MAE}=n^{-1}\sum_i|\hat y_i-y_i|$
+over $n$ flights, where $y_i$ is effective minutes: on average, how many minutes the estimate is off.
+The best estimate under absolute error is the median delay. Because 62\% of flights arrive no later
+than scheduled, the median is 0 for most flights, and the schedule (an estimate of 0, our proxy for
+current practice) is a strong baseline. Real-time airline status is not in our data, so this proxy is
+weaker than what travelers see, and gains over it are upper bounds. Models are therefore built to
+estimate the median: absolute-loss regressions and \emph{distribution models}, which predict the
+probability of each delay range and report the median of that distribution. We report RMSE only as a
+sensitivity check.
+
+\textbf{Models.} The binary-classifier space is unchanged (previous submission, Table~4):
+\begin{itemize}
+  \item 20 random LightGBM trials: learning rate 0.03--0.15, 15--511 leaves, 20--5,000 rows per leaf,
+  feature and bagging fractions, L2 $10^{-3}$--30, training window 1, 2, 3 or 5 years;
+  \item LightGBM defaults and a history-only variant;
+  \item logistic regression with $C\in\{0.01,0.1,1,10\}$, four random forests and three MLPs.
+\end{itemize}
+New in this revision:
+\begin{itemize}
+  \item LightGBM regression on effective minutes with the Tweedie loss, which suits non-negative
+  targets with many zeros: 8 random trials over the same ranges plus variance power 1.1--1.9;
+  \item for the travel-day median: LightGBM with absolute loss (8 random trials over the same ranges,
+  plus reference settings) and distribution models, i.e.\ multiclass LightGBM over 8 or 14 delay ranges
+  from 0 to 420 minutes, reporting the median (4 hand-set and 12 random settings, including the binning
+  and early stopping on the MAE of the median);
+  \item reference LightGBM regressions with squared and Huber loss, ridge and linear-median regression;
+  \item two minutes baselines: historical average delay, and the logistic baseline's expected minutes.
+\end{itemize}
+Booking screens 43 configurations: the 33 classifiers, the 8 Tweedie trials, and Tweedie and
+squared-error references. The travel-day estimate screens 38: 14 regressions, 8 absolute-loss trials
+and 16 distribution models. Each configuration is trained deployment-style on 2021\,Q3 and Q4. The
+best of each family by mean screening metric are retrained for all 30 quarters, 720 quarterly fits in
+total. Booking keeps 10, including the previous final model as a fixed reference; the travel day
+keeps 14.
+
+\subsection{Results}
+\label{sec:results}
+
+\textbf{Booking.} In every clean test year the selected models had lower regret than every baseline
+(\cref{tab:frames}). They saved 0.53--1.28 minutes per trip against the logistic-regression baseline
+and 0.76--1.42 against the on-time percentage that travelers use today, removing 12--16\% of a
+random pick's regret against 7--8\% for the on-time percentage. The gain was smallest in 2023, when
+only 6--9 validation quarters were available and the choice changed from quarter to quarter; from
+2024 on, binary LightGBM trial~08 was chosen in every quarter. All nine shortlisted models beat
+every baseline in every clean year, so the gain does not depend on the selection rule. The results
+hold for $L=180$ and for 0/1 regret. In 2022, chosen mostly on 2019, the gain was not significant.
+
+\textbf{Travel day.} In every test year the selected distribution model had a lower MAE than every baseline
+(\cref{tab:frames}): 0.37--0.95 minutes per flight below the best baseline, linear median regression,
+and 0.48--1.15 below the schedule (2--4\%); every interval excludes zero. The average gain is small
+for two reasons. In the clean years, cancellations and diversions (1.6--2.5\% of flights, 420
+minutes each) make up 31--40\% of the schedule's error and can rarely be foreseen for a single flight. And, like the
+schedule, the model estimates no delay for most flights. \Cref{tab:subgroups} therefore splits
+2023--2026\,H1 by what is known two hours before departure. On the 17\% of flights for which the model
+estimates a delay, it is 3.8 minutes (7\%) closer than the schedule and 2.8 closer than linear median
+regression. Against the schedule, the gain is largest where travelers most need an estimate: with
+adverse weather at either airport ($-$3.2 minutes, 7.5\%), when 7 or more hubs report adverse weather
+($-$1.9) and for evening departures ($-$1.4), against 0.2--0.3 minutes in calm weather and in the
+morning.
+
+\begin{table}[t]
+  \caption{Travel-day MAE by subgroup known 2 hours before departure, pooled over 2023--2026\,H1
+  (22.7M flights; each quarter's selected model retrained). Share: \% of flights. $\Delta$: ML
+  minus the schedule or the best baseline (linear median regression), minutes per flight, with 95\%
+  day-bootstrap intervals. Estimates a delay: the model's estimate exceeds 0.5 minutes. Adverse
+  weather: any checklist condition (low ceiling or visibility, strong wind, thunderstorm, freezing
+  precipitation, snow) observed at the origin or destination. Hubs adverse: the most of the 30 hubs
+  with adverse weather in any of the last 3 hours.}
+  \label{tab:subgroups}
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{@{}l r r r l l@{}}
+    \toprule
+    Subgroup & Share & ML & Sched. & $\Delta$ vs schedule & $\Delta$ vs base \\
+    \midrule
+    \rowcolor[HTML]{F7F7F7}
+    Estimates a delay & 17 & 51.1 & 54.9 & $-$3.8 [$-$4.4, $-$3.3] & $-$2.8 [$-$3.3, $-$2.3] \\
+    \rowcolor[HTML]{F7F7F7}
+    Estimates on time & 83 & 16.1 & 16.1 & $\approx$0 (same) & $-$0.05 [$-$0.06, $-$0.05] \\
+    Adverse weather & 14 & 39.3 & 42.5 & $-$3.2 [$-$3.9, $-$2.6] & $-$2.2 [$-$2.7, $-$1.7] \\
+    No adverse weather & 86 & 19.5 & 19.8 & $-$0.26 [$-$0.31, $-$0.21] & $-$0.26 [$-$0.31, $-$0.22] \\
+    \rowcolor[HTML]{F7F7F7}
+    7+ hubs adverse & 12 & 33.8 & 35.7 & $-$1.9 [$-$2.6, $-$1.3] & $-$1.4 [$-$2.0, $-$0.9] \\
+    \rowcolor[HTML]{F7F7F7}
+    0--2 hubs adverse & 50 & 17.6 & 17.9 & $-$0.24 [$-$0.29, $-$0.19] & $-$0.22 [$-$0.26, $-$0.17] \\
+    Evening (17:00+) & 29 & 29.1 & 30.5 & $-$1.4 [$-$1.6, $-$1.2] & $-$1.1 [$-$1.2, $-$0.9] \\
+    Morning (before 12:00) & 42 & 16.3 & 16.5 & $-$0.21 [$-$0.29, $-$0.14] & $-$0.17 [$-$0.25, $-$0.12] \\
+    \rowcolor[HTML]{F7F7F7}
+    Winter (Dec--Feb) & 24 & 23.0 & 24.0 & $-$1.0 [$-$1.3, $-$0.7] & $-$0.7 [$-$1.1, $-$0.5] \\
+    \rowcolor[HTML]{F7F7F7}
+    Summer (Jun--Aug) & 25 & 28.8 & 29.8 & $-$1.0 [$-$1.2, $-$0.8] & $-$0.8 [$-$1.0, $-$0.6] \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\textbf{Regression or classification?} For booking we applied the selection rule for each test
+quarter separately within the binary LightGBM and the Tweedie LightGBM pools. The binary pick had lower regret in every clean year, by 0.09--0.18
+minutes per trip (significant in 2023--2025), so booking keeps ranking by $P(\text{disrupted})$. For
+the travel day, the distribution model is itself a classifier over delay ranges. With each pool selected
+separately, it beat absolute-loss LightGBM regression by 0.42--1.66 minutes of MAE in every clean year.
+Regressions on the mean (Tweedie, squared error) were 6--22 minutes worse, because they predict some
+delay for every flight. They win only under RMSE, which the mean minimizes: Tweedie beat the logistic
+baseline's expected minutes by 1.4--2.5 minutes of RMSE in every clean year. Both decisions therefore
+use classifiers.

@@ -1,0 +1,86 @@
+% Section 2: The evaluation chain. Task metric (units, population), model metric and its constraint,
+% selection methodology and why it matches deployment. ~1 page.
+\subsection{Task Metrics}
+\label{sec:metrics}
+
+Both metrics use a flight's \emph{effective minutes}: its minutes late at arrival (0 if early, capped at
+420), or 420 (7 hours) if it was cancelled or diverted. This is close to the 7.5 hours lost by a passenger
+whose flight is cancelled or who misses a connection \citep{barnhart2015}. For booking, a cap of 180 minutes
+gives the same conclusions.
+
+\textbf{Booking.} \emph{Regret}, in minutes per trip, is the booked flight's effective minutes minus the
+smallest effective minutes in its choice set (same route, date and part of the day). It is the delay the
+traveler could have avoided by booking another flight in that set. If the booked flight arrives 50 minutes
+late and the best alternative 10 minutes late, regret is 40 minutes. We score every choice set with at least
+two nonstop options in each test quarter (1.5 million in 2025), with one booking each. We use regret because
+the feedback noted that a delayed flight may still have been the best choice when every option was delayed.
+Minutes also separate a 70-minute delay from a cancellation.
+
+\textbf{Travel day.} The \emph{error of the delay estimate}, in minutes per flight, is the mean absolute error
+(MAE) between the estimate and the flight's effective minutes: how many minutes the estimate is off on
+average. We score every flight at the 30 hubs in each test quarter (6.5 million in 2025), with one estimate
+each. We represent today's practice by the schedule, assuming each flight is on time. This is a strong
+baseline because 62\% of flights arrive no later than scheduled. Our data lacks airline status updates, so
+this proxy is weaker than what travelers see, and our gains over it are upper bounds.
+
+\subsection{Model Metrics, and Why They Should Track the Task}
+\label{sec:modelmetrics}
+
+Each model metric is the task metric computed from the model's output, averaged with equal weight over the
+quarters used for selection. For booking, it is the regret of the \emph{labeled} flight, assuming the
+traveler books it, with the constraint of one label per choice set. For the travel day, it is the MAE of the
+model's estimate. We chose models that report the \emph{median} delay, which minimizes absolute error.
+
+A model that does best on these metrics does best on the task only if two things hold. First, travelers book
+the labeled flight. If a share $c$ of travelers follows the label, the expected regret saved is roughly
+$c$ times the saving on past quarters. This holds if $c$ does not depend on which model picked the flight. It
+fails if travelers ignore the label when it falls on an inconvenient or expensive flight. In the pilot,
+departure time already outweighed the label (\cref{sec:pilot}), and the ideal trial is designed to measure
+$c$ (\cref{sec:ideal}). Second, the future looks like the past quarters we select on. A shift in
+delay patterns can make the chosen model worse than it looked; \cref{sec:shift} measures this. For the
+travel day, the comparison also assumes travelers have no better information than the schedule. A deployed
+system would compete with airline status updates, which our data lacks.
+
+\subsection{Model Selection That Matches Deployment}
+\label{sec:selection}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/train_val_test.pdf}
+  \caption{Train, validation and test for one test quarter (travel day, 2025\,Q1). (a)~We score each
+  candidate configuration on the 15 validation quarters already published when the 2025\,Q1 model is built,
+  choose the one with the lowest mean error, and test only its 2025\,Q1 model. COVID quarters are not used,
+  and 2024\,Q4 is not yet published. (b)~Every quarterly model is built the same way. We sample about
+  2.1 million flights from the configuration's training window (500,000 for non-LightGBM models), stop
+  training early on the next 91 days (LightGBM only), leave a 90-day gap for outcomes not yet published, and
+  score all flights of the quarter. Every other test quarter repeats (a) and (b) with all dates moved.}
+  \label{fig:protocol}
+\end{figure*}
+
+Following the triage approach to temporal cross-validation \citep{triage}, we retrained every candidate model
+and every baseline for each of the 30 quarters from 2019\,Q1 to 2026\,Q2, as it would have been deployed
+(\cref{fig:protocol}). A model for a quarter starting on day $T$ uses only outcomes published by then. These
+end at day $T-90$ for the travel day and at day $T-120$ for booking, which happens 30 days before the flight.
+The last 91 of those days are held out to stop training early. The training window before that is 1, 2, 3
+or 5 years, tuned for each candidate.
+
+For each test quarter, we chose the configuration with the lowest average model metric over the
+\emph{validation quarters}. These are the non-COVID quarters since 2019\,Q1 already published when that
+quarter's model is built: 7 for 2023\,Q1 and 19 for 2026\,Q1 on the travel day, and one fewer for booking.
+Only the chosen model for that quarter is tested. We pool test quarters by calendar year: 2023, 2024, 2025 and
+2026\,H1. The year 2022 is supplementary because only 2019 was available to choose on, and its shortlist
+used 2021\,Q4 outcomes not yet published when 2022 began. No outcome from a test quarter is
+used to shortlist, choose, fit or stop the model that predicts it. COVID quarters (2020--2021, when the
+on-time pick's regret was 6.9--63.5 minutes per trip) are scored but never used in the quarterly choice. Only
+the one-time screening that built the shortlist used 2021\,Q3--Q4 (\cref{app:models}). All intervals are
+95\% percentile intervals from 2,000 resamples of whole days, because storms and outages affect many flights
+on the same day. Differences between two methods are paired: both are scored on the same resampled days.
+Each gain's two-sided p-value comes from its interval (normal approximation), Holm-corrected within each table;
+$^*$ marks gains significant at the 5\% level (\cref{app:significance}). Day resampling ignores randomness in
+training, so we also test every method against ours over the 14 test quarters, each with its own fits, with an exact
+sign-flip permutation test (\cref{tab:all-booking,tab:all-travel}).
+
+\textbf{Match to deployment.} The deployed system would follow these steps every quarter: refit on the newly
+published outcomes, check candidates on the quarters seen so far, and predict the next quarter. Because we
+hold out future quarters instead of random flights, a model cannot learn a storm from flights on the same
+day it is tested on.

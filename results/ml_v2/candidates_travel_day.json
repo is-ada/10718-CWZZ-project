@@ -1,0 +1,166 @@
+{
+  "objective": "recall_at_fpr5_in_period",
+  "screen_quarters": [
+    "2021Q3",
+    "2021Q4"
+  ],
+  "previous_final": "lightgbm trial 03",
+  "reference_only": null,
+  "screen_mean": {
+    "lightgbm trial 08": 0.18396271164966865,
+    "lightgbm trial 00": 0.17838676166680015,
+    "lightgbm trial 03": 0.17780062089972049,
+    "lightgbm default, history-only features": 0.17607720477017624,
+    "lightgbm tweedie trial 06": 0.17547292101591735,
+    "lightgbm trial 01": 0.17519259056161818,
+    "lightgbm tweedie default params": 0.1735723014618985,
+    "lightgbm tweedie trial 01": 0.17216186763049068,
+    "lightgbm trial 19": 0.17079668945825893,
+    "lightgbm tweedie trial 02": 0.16910834064100377,
+    "mlp (64,) alpha=0.0001": 0.16617529714042434,
+    "mlp (256, 128) alpha=0.001": 0.16364495934496576,
+    "lightgbm trial 07": 0.1630708762776913,
+    "mlp (128, 64) alpha=0.0001": 0.1629724247050691,
+    "lightgbm tweedie trial 00": 0.16281653444908045,
+    "lightgbm tweedie trial 04": 0.16236117451957865,
+    "lightgbm trial 18": 0.16219974647502075,
+    "lightgbm trial 11": 0.16130825049143854,
+    "lightgbm trial 05": 0.1603990552741298,
+    "lightgbm tweedie trial 05": 0.1601602495194901,
+    "lightgbm trial 16": 0.1592725959870962,
+    "lightgbm trial 06": 0.1590043807766909,
+    "logistic C=0.01": 0.158408637616473,
+    "logistic C=0.1": 0.15628201282434084,
+    "logistic C=10.0": 0.15584143065944978,
+    "logistic C=1.0": 0.15550715040881247,
+    "lightgbm trial 14": 0.1553049969187879,
+    "lightgbm default params": 0.1511248999805584,
+    "random forest leaf=50 max_features=0.1": 0.15032342121079784,
+    "random forest leaf=50 max_features=0.3": 0.14963511202094731,
+    "lightgbm trial 02": 0.148993625183417,
+    "lightgbm trial 17": 0.1442240573906318,
+    "random forest leaf=500 max_features=0.1": 0.1425854371788276,
+    "lightgbm trial 04": 0.14211442000078345,
+    "lightgbm trial 09": 0.1404616046582661,
+    "random forest leaf=500 max_features=0.3": 0.14001718308538363,
+    "lightgbm trial 10": 0.13308879430621556,
+    "lightgbm tweedie trial 03": 0.12559542742852958,
+    "lightgbm trial 13": 0.1249348846447213,
+    "lightgbm L2 regression default params": 0.10544253229809016,
+    "lightgbm tweedie trial 07": 0.06955294181783975,
+    "lightgbm trial 15": 0.0420576536426295,
+    "lightgbm trial 12": 0.03404157452288055
+  },
+  "candidates": {
+    "lightgbm trial 08": {
+      "family": "lightgbm",
+      "train_years": 5.0,
+      "params": {
+        "learning_rate": 0.04402825752514167,
+        "num_leaves": 287,
+        "min_child_samples": 3026,
+        "feature_fraction": 0.4943778853246607,
+        "bagging_fraction": 0.634882772979561,
+        "lambda_l2": 0.2034125777467636,
+        "cat_smooth": 49.9869220565924,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm trial 00": {
+      "family": "lightgbm",
+      "train_years": 3.0,
+      "params": {
+        "learning_rate": 0.05884583968718083,
+        "num_leaves": 94,
+        "min_child_samples": 2584,
+        "feature_fraction": 0.6912741308957415,
+        "bagging_fraction": 0.6779953072188529,
+        "lambda_l2": 0.45441757887620016,
+        "cat_smooth": 4.725607875274309,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm trial 03": {
+      "family": "lightgbm",
+      "train_years": 5.0,
+      "params": {
+        "learning_rate": 0.03031588166611541,
+        "num_leaves": 206,
+        "min_child_samples": 608,
+        "feature_fraction": 0.8277421418742905,
+        "bagging_fraction": 0.8046596260631187,
+        "lambda_l2": 0.05057631732834418,
+        "cat_smooth": 47.3713673741198,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm default params": {
+      "family": "lightgbm",
+      "train_years": 3.0,
+      "params": {
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "lightgbm tweedie trial 06": {
+      "family": "lightgbm",
+      "train_years": 3.0,
+      "params": {
+        "learning_rate": 0.03590226670868206,
+        "num_leaves": 101,
+        "min_child_samples": 82,
+        "feature_fraction": 0.5207194526876963,
+        "bagging_fraction": 0.6221346719251376,
+        "lambda_l2": 0.5247176497372472,
+        "cat_smooth": 50.9761224731695,
+        "objective": "tweedie",
+        "metric": "tweedie",
+        "tweedie_variance_power": 1.4369247464783976,
+        "deterministic": true,
+        "force_col_wise": true
+      },
+      "target": "minutes"
+    },
+    "lightgbm tweedie default params": {
+      "family": "lightgbm",
+      "train_years": 3.0,
+      "target": "minutes",
+      "params": {
+        "objective": "tweedie",
+        "metric": "tweedie",
+        "tweedie_variance_power": 1.5,
+        "deterministic": true,
+        "force_col_wise": true
+      }
+    },
+    "logistic C=0.01": {
+      "family": "logistic",
+      "params": {
+        "C": 0.01
+      },
+      "fit_rows": 500000
+    },
+    "random forest leaf=50 max_features=0.1": {
+      "family": "forest",
+      "params": {
+        "n_estimators": 150,
+        "min_samples_leaf": 50,
+        "max_features": 0.1
+      },
+      "fit_rows": 500000
+    },
+    "mlp (64,) alpha=0.0001": {
+      "family": "mlp",
+      "params": {
+        "hidden": [
+          64
+        ],
+        "alpha": 0.0001
+      },
+      "fit_rows": 500000
+    }
+  }
+}

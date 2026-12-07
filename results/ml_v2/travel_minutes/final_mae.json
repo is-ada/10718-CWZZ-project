@@ -1,0 +1,46 @@
+{
+  "name": "lightgbm distribution trial 09",
+  "spec": {
+    "family": "lightgbm_dist",
+    "train_years": 5.0,
+    "target": "minutes",
+    "bins": "fine",
+    "early_stop": "mae",
+    "params": {
+      "learning_rate": 0.05134634116063931,
+      "num_leaves": 31,
+      "min_child_samples": 3347,
+      "feature_fraction": 0.7664377047851686,
+      "bagging_fraction": 0.7501513930466364,
+      "lambda_l2": 0.0019311519626838626,
+      "max_bin": 63,
+      "deterministic": true,
+      "force_col_wise": true
+    }
+  },
+  "best_baseline": "C1 linear median regression (baseline)",
+  "selection_quarters": [
+    "2019Q1",
+    "2019Q2",
+    "2019Q3",
+    "2019Q4",
+    "2022Q1",
+    "2022Q2",
+    "2022Q3",
+    "2022Q4",
+    "2023Q1",
+    "2023Q2",
+    "2023Q3",
+    "2023Q4",
+    "2024Q1",
+    "2024Q2",
+    "2024Q3",
+    "2024Q4",
+    "2025Q1",
+    "2025Q2",
+    "2025Q3",
+    "2025Q4",
+    "2026Q1",
+    "2026Q2"
+  ]
+}

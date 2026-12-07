@@ -1,0 +1,5 @@
+participant,arm,looked_up,knew,minutes,trust,label_reason,finished_at
+S1,ml,no,yes,2.9,4.0,time is horrible.,2026-11-19T07:32:46.630Z
+S3,control,no,yes,1.4,,,2026-11-19T18:11:18.715Z
+S4,ml,no,yes,2.0,4.0,,2026-11-19T19:33:42.358Z
+S5,control,no,yes,1.2,,,2026-11-19T22:21:43.658Z

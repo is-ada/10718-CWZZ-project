@@ -1,0 +1,146 @@
+% Section 5: Field evaluation, design and pilot (updated from the evaluation assignment). 1-2 pages.
+% Follows the instructor's guidance (docs/final_report_notes.md): the ideal design for a deployed system, what we
+% ran and where it falls short, and what we would do with more time.
+% Power: python scripts/field_power_ideal.py results/ml_v2/field_power. Pilot: results/ml_v2/pilot/results.json.
+The backtests in \cref{sec:built} assume every traveler books the labeled flight. Only a field trial can show
+whether real travelers, weighing price and time, book flights with less regret. We focus on the booking label,
+where the system changes a decision.
+
+\subsection{The Ideal Trial: The Label Live on a Booking Site}
+\label{sec:ideal}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.86\columnwidth]{figures/ideal_trial_mockup.png}
+  \caption{What the two arms would see for the same search (illustration). The flights, times, prices and order
+  are identical, and only the flight with the label differs. Neither arm shows on-time percentages.}
+  \label{fig:mockup}
+\end{figure}
+
+If the system were deployed on a booking site, we would test it with the trial below.
+
+\textbf{Causal question.} Among travelers booking a domestic nonstop flight at the 30 hubs, does labeling the
+flight our model picks, instead of the flight with the highest on-time rate, reduce the regret of
+the flights they book?
+
+\textbf{Arms.} Both arms see the same label, ``Most reliable option,'' in the same place, on one flight per
+choice set (\cref{fig:mockup}). In the \emph{control} arm it goes on the flight with the highest on-time rate,
+the ranking that represents current practice. In the \emph{treatment} arm it goes on our model's
+pick. Flights, prices, order and everything else on the page are identical. In searches where both rules pick
+the same flight, the two arms see identical pages. With a label in both arms, any difference comes from the
+ML ranking. Our evaluation-assignment design compared our label with no label, so it tested
+the label and not the model. No on-time percentage appears next to the label in either arm,
+so travelers cannot confuse a flight's past on-time rate with our prediction.
+
+\textbf{Unit of randomization.} Each traveler account (or browser cookie if logged out) goes to one arm,
+50/50 by a hash of its ID, for the whole trial. A traveler who books twice sees consistent
+labels, and one arm's labels cannot shape the other arm's choices. The ``groups'' in our earlier design were these
+two arms. ``Blocks of four'' meant that recruits were assigned in sets of four, two to each arm at random, so
+a small study's arms stay the same size even if recruiting stops early. With hundreds of thousands of
+travelers, simple random assignment keeps the arms balanced without blocks. Travelers book their own trips
+with their own money, so these are real choices, unlike assigned scenarios.
+
+\textbf{Primary outcome.} We measure the regret of each booked flight (\cref{sec:metrics}): its effective
+minutes minus the best in the choice set the traveler saw, from airline and BTS records after the flight. We
+compare mean regret by assigned arm, including travelers who ignore the label, with standard errors clustered
+by traveler and departure date. A pre-specified secondary analysis uses only searches where the two rules
+pick different flights. This is known when the page is shown, so the restriction adds no bias.
+
+\textbf{Secondary outcomes.} We track uptake (the share of bookings on the labeled flight), the fare paid above
+the cheapest option, a short survey after the trip, all outcomes for flights to non-hub airports, and booking
+conversion, which the label should not lower.
+
+\textbf{Power} (\cref{app:power}). From the 2025 choice sets, always booking our label gives 14.98 minutes of
+regret per trip and always booking the on-time label 16.40, a 1.42-minute gap. Suppose a quarter of travelers in
+each arm book the labeled flight and the rest choose as if there were no label. Then the expected effect is
+0.36 minutes per trip, against a standard deviation of 57 minutes. To detect this 0.36-minute reduction in
+regret per trip at 80\% power, we need about 452,000 bookings per arm. At an assumed 50,000 eligible bookings
+per arm per week, this takes 10 weeks, plus about a month for the last booked flights to operate. In four
+weeks at that rate (200,000 per arm), the smallest detectable effect is 0.58 minutes per trip, which requires
+about 41\% of travelers to follow the label.
+
+\textbf{Risks.} Travelers may ignore the label when its flight costs more or leaves at a bad time.
+We measure uptake and fare paid, and the comparison by assigned arm gives the effect a deployment would have.
+A few stormy days could drive the result, so we run at least 10 weeks across months and cluster errors by
+departure date. Quarterly retraining, as deployed, changes the model mid-trial, so we log its version behind
+every label. The label could crowd travelers onto the same flights. This is negligible at trial scale, but we
+monitor fares and sell-outs. We report uptake by week to check for a novelty effect and pre-register outcomes,
+assignment and analysis to prevent selective reporting.
+
+\subsection{What We Ran: A Four-Person Pilot}
+\label{sec:pilot}
+
+On November 19, 2026 we ran the smallest end-to-end version we could without a booking-site partner: a web
+form with six two-flight choice sets and four participants. To score choices at once, we used past flights.
+We drew them at random, one per date and airport pair, from 2024--2026\,H1 sets that had all outcomes known,
+an on-time record for every flight, and at least one option with 15 or more minutes of regret (82,556 of 3.8
+million sets). All six drawn had two flights. We refit the model for each set's quarter, so the label is
+the one deployment would have shown. A web app gave each person an arm when they pressed Start, taking the
+next entry from a hidden random list with two of each arm in every four places. Four people finished, two per
+arm. One other start, assigned to control, was never submitted. Both forms showed each flight's
+airline, times and historical on-time rate. The treatment form added our label and two closing questions, on
+trust in the label and on why they did not choose it. Historical fares are not available, so the form said
+all fares were equal.
+
+\textbf{Results.} Treatment participants took the labeled flight in 9 of 12 choices. Control participants,
+who saw no label, chose that same flight in 5 of 12. Mean regret was 58.1 minutes per trip in treatment and
+35.5 in control. The difference comes from two sets where the model rated both flights almost equally risky
+(predicted probabilities 0.002 and 0.001 apart). Four of the six sets were near-ties like these (within
+0.005). In these two sets the labeled flight, which also had the higher on-time rate, cost 143 and 186 minutes
+of regret. Three of four participants, including a control participant who chose by on-time rate, took both of
+those flights. On the other four sets, treatment had less regret than control (4.9 against 12.1 minutes).
+Re-drawing which two of the four finishers were treated gives only six possible assignments, and all six give
+a difference at least this large ($p=1$), so the result is descriptive only. Across the pool of 82,556 sets, the
+label averages 38.2 minutes of regret per trip, against 39.7 for the higher on-time rate and 42.4 for a random
+pick. Both treatment participants rated their trust 4 of 5, and both turned down the label in the trip where it
+marked a 06:00 departure, citing the time. Every step worked: assignment, form, recording, matching to
+outcomes and scoring. The median participant finished in 1.7 minutes.
+
+\subsection{Where the Pilot Falls Short, and What More Time Would Allow}
+\label{sec:gap}
+
+\begin{table}[t]
+  \caption{The pilot we ran and the ideal trial. On-time pick: the flight with the highest on-time rate.}
+  \label{tab:pilot-ideal}
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \setlength{\extrarowheight}{0pt}
+  \begin{tabular}{@{}P{0.22\columnwidth}P{0.34\columnwidth}P{0.37\columnwidth}@{}}
+    \toprule
+    & Pilot (Nov 19) & Ideal trial \\
+    \midrule
+    Setting & Web form; people said which flight they would pick & Live booking site \\
+    \rowsep
+    Trips & Six past trips, the same for everyone & Travelers' own upcoming trips \\
+    \rowsep
+    Stakes & None & Real money and real delays \\
+    \rowsep
+    Fares & Shown as equal & Real fares \\
+    \rowsep
+    Control arm & No label & Same label on the on-time pick \\
+    \rowsep
+    Next to the label & Historical on-time rate & No percentages \\
+    \rowsep
+    Size & 4 people (2 per arm) & About 452,000 bookings per arm \\
+    \rowsep
+    Outcome & Scored right away & Scored after the flights operate \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:pilot-ideal} compares the pilot with the ideal trial. Four gaps matter most. First, the control arm
+had no label, so the pilot tested whether a label changes choices (it seemed to, 9 of 12 against 5 of 12). It
+did not test whether our model picks lower-regret flights than the on-time rate. Second, participants had
+nothing at stake and no reason to care which flight they chose. With equal fares and past trips, little
+competed with the label except departure time, which both treatment participants cited when they passed it
+over. Third, the on-time rate next to our label invited readers to treat it as our prediction. Finally, four
+people and six sets cannot detect anything, and two near-tied sets decided the result.
+\textbf{With more time,} we would first fix the design in a cheap interim study with real upcoming flights at
+real fares, the corrected arms, no percentages, 20 choices per person, and the label hidden on near-ties.
+Participants would be paid a bonus that shrinks with the actual delay of their chosen flights, which gives
+them a reason to care. In the evaluation assignment, detecting a 0.7-minute effect of a label over no label
+needed about 6,300 participants per arm with 20 choices each. With the corrected
+arms the expected effect is about half as large (0.36 minutes at the same uptake), so this study could measure
+uptake and trust but not the effect on regret. We would then run the live trial above with a booking-site
+partner.
