@@ -64,7 +64,8 @@ trial~09 for deployment.
 Classification beat regression on both tasks. The booking classifier predicts the chance that a flight is
 cancelled, diverted or at least an hour late, and the flight with the lowest chance gets the label. When the same rule chose within each family, the classifier had 0.09--0.18
 minutes per trip less regret than Tweedie regression, which predicts minutes directly, in every test year
-from 2023 (significant in 2023--2025). For the travel day, the distribution model was 0.42--1.66 minutes
+from 2023, significantly in 2023 and 2025 ($p=0.008$ and $0.003$, Holm-corrected) but not in 2024 or
+2026\,H1 ($p=0.10$ and $0.24$). For the travel day, the distribution model was 0.42--1.66 minutes
 per flight closer than absolute-loss regression. Regressions on the mean (Tweedie, squared error) were 6--22
 minutes per flight worse, because they predict some delay for every flight, while most flights are on time.
 
@@ -73,8 +74,10 @@ minutes per flight worse, because they predict some delay for every flight, whil
 
 \begin{table*}[t]
   \caption{Test results by year. Each quarter's model was chosen using only quarters published before it. Gain: the
-  baseline's minutes minus ours, with a 95\% interval from 2,000 resamples of whole days. $\downarrow$: lower is
-  better; $\uparrow$: higher is better. $^\dagger$Supplementary year: its models were chosen almost only on 2019.}
+  baseline's minutes minus ours, with a 95\% interval from 2,000 resamples of whole days. $^*$: Holm-adjusted $p<0.05$ over
+  the 20 gains (\cref{app:significance}). $\downarrow$:
+  lower is better; $\uparrow$: higher is better. $^\dagger$Supplementary year: its models were chosen almost only on
+  2019.}
   \label{tab:results}
   \centering
   \small
@@ -86,31 +89,27 @@ minutes per flight worse, because they predict some delay for every flight, whil
     \cmidrule(lr){2-4}\cmidrule(l){5-6}
     Year & Ours & Current practice & Best baseline & over current practice & over best baseline \\
     \midrule
-    \multicolumn{6}{@{}l}{\rlap{\textit{Booking: regret per trip. Current practice: book the highest on-time rate.
-      Best baseline: logistic regression.}}} \\
-    2022$^\dagger$ & 18.32 & 18.51 & 18.51 & \eci{0.19}{$-$0.23}{0.56} & \eci{0.19}{$-$0.20}{0.53} \\
-    2023     & 14.40 & 15.16 & 14.93 & \eci{0.76}{0.59}{0.93} & \eci{0.53}{0.37}{0.68} \\
-    2024     & 14.09 & 15.49 & 15.11 & \eci{1.39}{1.19}{1.59} & \eci{1.02}{0.82}{1.21} \\
-    2025     & 14.98 & 16.40 & 16.19 & \eci{1.42}{1.29}{1.56} & \eci{1.20}{1.07}{1.34} \\
-    2026\,H1 & 15.31 & 16.64 & 16.59 & \eci{1.32}{1.13}{1.54} & \eci{1.28}{1.02}{1.58} \\
-    \midrule
-    \multicolumn{6}{@{}l}{\rlap{\textit{Travel day: error of the delay estimate per flight. Current practice: assume
-      on time. Best baseline: linear median regression.}}} \\
-    2022$^\dagger$ & 25.69 & 26.43 & 26.31 & \eci{0.74}{0.55}{0.97} & \eci{0.62}{0.45}{0.83} \\
-    2023     & 20.34 & 20.90 & 20.82 & \eci{0.56}{0.44}{0.68} & \eci{0.48}{0.36}{0.60} \\
-    2024     & 21.43 & 21.91 & 21.80 & \eci{0.48}{0.31}{0.66} & \eci{0.37}{0.21}{0.52} \\
-    2025     & 23.29 & 24.00 & 23.82 & \eci{0.71}{0.59}{0.83} & \eci{0.52}{0.44}{0.61} \\
-    2026\,H1 & 25.34 & 26.49 & 26.28 & \eci{1.15}{0.66}{1.77} & \eci{0.95}{0.55}{1.49} \\
+    \csname @@input\endcsname tables/main_results.tex 
     \bottomrule
   \end{tabular*}
 \end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/gains_by_year.pdf}
+  \caption{Gains of \cref{tab:results} in minutes (booking: regret per trip; travel day: error per flight), with
+  95\% intervals as error bars. Above zero: ours is better. Hollow: supplementary year 2022.}
+  \label{fig:gains}
+\end{figure}
 
 \textbf{Booking.} In every test year from 2023 to 2026\,H1, our label had less regret than every baseline
 (\cref{tab:results}; all methods in \cref{app:tables}). Travelers who book it save 0.76--1.42 minutes
 of regret per trip over picking the highest on-time rate, and 0.53--1.28 over logistic
 regression. The gain was smallest in 2023, when the rule switched between weaker models. From 2024 on it
 chose the same model every quarter. All ten shortlisted booking models beat every baseline in each of these years, so
-the gain does not depend on the selection rule. In 2022 the gain was not significant. That year's models were
+the gain does not depend on the selection rule. All eight gains from 2023 on are significant ($p<0.001$,
+Holm-corrected; \cref{fig:gains}), and every baseline lost to our label in all 14 test quarters ($p=0.002$;
+\cref{tab:all-booking}). In 2022 the gain was not significant ($p=0.61$). That year's models were
 chosen almost only on 2019, and two of the four quarterly models stopped after a single tree.
 
 \textbf{Size of the gain.} The gain is about a minute per trip because there was little to avoid: in 2025,
@@ -120,7 +119,8 @@ pick in 54\% of choice sets. Where they differed, ours had 3.1 fewer minutes of 
 \begin{table*}[t]
   \caption{Travel-day error by subgroup, 2023--2026\,H1 (22.7 million flights). Share: percent of flights. Gain:
   how much smaller our error is than that of assuming on time, or of the best baseline (linear median
-  regression), with a 95\% interval from 2,000 resamples of whole days. The model ``expects a delay'' when its
+  regression), with a 95\% interval from 2,000 resamples of whole days. $^*$: Holm-adjusted $p<0.05$ over the 33 subgroup gains
+  tested (\cref{app:significance}). The model ``expects a delay'' when its
   estimate is over half a minute. Otherwise it says the same as assuming on time. Bad weather: low ceiling or
   visibility, strong wind, thunderstorm, freezing rain or snow. At 7+ or 0--2 hubs: the largest number of the 30
   hubs with bad weather in any of the previous 3 hours. $\downarrow$: lower is better; $\uparrow$: higher is
@@ -136,27 +136,14 @@ pick in 54\% of choice sets. Where they differed, ours had 3.1 fewer minutes of 
     \cmidrule(lr){3-4}\cmidrule(l){5-6}
     Subgroup & Share (\%) & Ours & Assume on time & over assuming on time & over best baseline \\
     \midrule
-    Model expects a delay & 17 & 51.1 & 54.9 & \eci{3.82}{3.26}{4.40} & \eci{2.78}{2.29}{3.28} \\
-    Model expects on time & 83 & 16.1 & 16.1 & \eci{0.00}{0.00}{0.00} & \eci{0.05}{0.05}{0.06} \\
-    \rowsep
-    Bad weather at either airport & 14 & 39.3 & 42.5 & \eci{3.20}{2.64}{3.86} & \eci{2.19}{1.74}{2.74} \\
-    No bad weather & 86 & 19.5 & 19.8 & \eci{0.26}{0.21}{0.31} & \eci{0.26}{0.22}{0.31} \\
-    \rowsep
-    Bad weather at 7+ hubs & 12 & 33.8 & 35.7 & \eci{1.89}{1.31}{2.60} & \eci{1.41}{0.90}{2.02} \\
-    Bad weather at 0--2 hubs & 50 & 17.6 & 17.9 & \eci{0.24}{0.19}{0.29} & \eci{0.22}{0.17}{0.26} \\
-    \rowsep
-    Evening (17:00 or later) & 29 & 29.1 & 30.5 & \eci{1.38}{1.20}{1.56} & \eci{1.09}{0.94}{1.25} \\
-    Morning (before 12:00) & 42 & 16.3 & 16.5 & \eci{0.21}{0.14}{0.29} & \eci{0.17}{0.12}{0.25} \\
-    \rowsep
-    Hub to hub & 39 & 23.2 & 24.0 & \eci{0.75}{0.63}{0.88} & \eci{0.60}{0.49}{0.71} \\
-    Hub and non-hub airport & 61 & 21.6 & 22.2 & \eci{0.61}{0.52}{0.72} & \eci{0.48}{0.40}{0.57} \\
+    \csname @@input\endcsname tables/subgroups.tex 
     \bottomrule
   \end{tabular}
 \end{table*}
 
 \textbf{Travel day.} The average error is 20--25 minutes per flight. Ours is lower than every baseline's in every test year:
 0.48--1.15 minutes per flight closer than assuming on time and 0.37--0.95 closer than linear median
-regression, with every interval above zero. Assuming on time is hard to beat for two reasons. First, cancellations
+regression, with every interval above zero ($p<0.001$, Holm-corrected), and in 13 of 14 quarters ($p=0.002$). Assuming on time is hard to beat for two reasons. First, cancellations
 and diversions make up 31--40\% of its error, and they can rarely be foreseen for a single flight two hours
 ahead. Second, because most flights arrive on time, the best estimate for 83\% of flights is ``on time,'' the same
 as the schedule. By subgroup (\cref{tab:subgroups}), our model is 3.8 minutes closer when it expects

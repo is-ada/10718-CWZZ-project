@@ -1,6 +1,10 @@
 """Every method's test score by year, for the final report's appendix (no hand-copied numbers).
 
-    python scripts/final_report_tables.py   # -> results/ml_v2/report/all_methods_{booking,travel_day}.csv
+    python scripts/final_report_tables.py          # -> results/ml_v2/report/all_methods_{booking,travel_day}.csv
+    python scripts/final_report_tables.py --latex  # only rewrite docs/final_report/tables/ from the CSVs (no unit files)
+
+Significance stars and the "every method against ours" columns come from scripts/final_report_significance.py, which
+calls write_latex() itself after writing its CSVs.
 
 Booking: mean regret (minutes per trip) over all choice sets of the year's quarters
 (results/ml_v2/matrix/booking/<quarter>_units.parquet). Travel day: MAE of the delay estimate (minutes per
@@ -48,7 +52,7 @@ def selected(path, column):
                          "units": f.units if "units" in f else None})
 
 
-if __name__ == "__main__":
+def all_methods():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, df, sel in [("booking", booking(), selected("results/ml_v2/frames_booking.csv", "minutes_regret_value")),
                           ("travel_day", travel_day(), selected("results/ml_v2/travel_minutes/frames_mae.csv", "mae"))]:
@@ -110,9 +114,34 @@ def num(x):
     return f"$-${abs(x):.2f}" if round(x, 2) < 0 else f"{x:.2f}"
 
 
-def est_ci(values):
-    """(estimate, low, high) or None for each row -> '\\eci{estimate}{low}{high}' cells ('' for None)."""
-    return ["" if v is None else f"\\eci{{{num(v[0])}}}{{{num(v[1])}}}{{{num(v[2])}}}" for v in values]
+def est_ci(values, stars=None):
+    """(estimate, low, high) or None for each row -> '\\eci{estimate}{low}{high}' cells ('' for None).
+    stars: one bool per row; True gives '\\ecis' (the estimate with a star: Holm-adjusted p < 0.05)."""
+    stars = stars or [False] * len(values)
+    return ["" if v is None else f"\\{'ecis' if s else 'eci'}{{{num(v[0])}}}{{{num(v[1])}}}{{{num(v[2])}}}"
+            for v, s in zip(values, stars)]
+
+
+SIGNIFICANCE = OUT / "significance_main.csv"
+
+
+def starred(table, anchor, model, kind, year):
+    """Holm-adjusted p < 0.05 for one Module 2 comparison (False if the significance script has not run)."""
+    if not SIGNIFICANCE.exists():
+        return False
+    s = pd.read_csv(SIGNIFICANCE, dtype=str)
+    hit = s[(s.table == table) & (s.anchor == anchor) & (s.model == model) & (s.kind == kind) & (s.year == year)]
+    assert len(hit) <= 1, hit
+    return len(hit) == 1 and float(hit.p_holm.iloc[0]) < 0.05
+
+
+def quarter_cells(name, method):
+    """'Ours better by' over the 14 test quarters, with a t interval, and the number of quarters ours was better."""
+    path = OUT / f"quarter_tests_{name}.csv"
+    if method == "selected (per quarter)" or not path.exists():
+        return ["", ""]
+    q = pd.read_csv(path).set_index("method").loc[method]
+    return est_ci([(q.mean_diff, q.low, q.high)], [q.p_holm < 0.05]) + [f"{int(q.ours_better)}/{int(q.quarters)}"]
 
 
 def latex_rows(name):
@@ -126,10 +155,10 @@ def latex_rows(name):
     for label, block in [(None, ours), ("Candidate configurations", cand),
                          ("Baselines", base)]:
         if label:
-            lines.append(f"\\midrule\n\\multicolumn{{6}}{{@{{}}l}}{{\\textit{{{label}}}}} \\\\")
+            lines.append(f"\\midrule\n\\multicolumn{{8}}{{@{{}}l}}{{\\textit{{{label}}}}} \\\\")
         for m, r in block.iterrows():
             cells = [f"\\textbf{{{v:.2f}}}" if f"{v:.2f}" == f"{best[y]:.2f}" else f"{v:.2f}" for y, v in r.items()]
-            lines.append(NAMES[m] + " & " + " & ".join(cells) + " \\\\")
+            lines.append(NAMES[m] + " & " + " & ".join(cells + quarter_cells(name, m)) + " \\\\")
     return "\n".join(lines) + "\n"
 
 
@@ -156,14 +185,17 @@ def sweep():
 def sweep_rows(model):
     """Our model trained once at each date (labelled by the end of its data), scored 2024Q1-2026Q2."""
     rows = sorted([r for r in sweep() if r["model"] == model], key=lambda r: r["anchor"])
-    loss = est_ci([r["cost_from2024"] for r in rows])
+    loss = est_ci([r["cost_from2024"] for r in rows],
+                  [starred("sweep", r["anchor"], model, "loss", "2024-2026H1") for r in rows])
+    saved = est_ci([r["frozen_saved_from2024"] for r in rows] + [rows[0]["refit_saved_from2024"]],
+                   [starred("sweep", r["anchor"], model, "frozen saved", "2024-2026H1") for r in rows]
+                   + [starred("sweep", "retrained", model, "retrained saved", "2024-2026H1")])
     lines = []
-    for r, cell in zip(rows, loss):
-        star = "$^*$" if r["early_stopping_in_covid"] > 0.5 else ""
+    for r, cell, s in zip(rows, loss, saved):
+        covid = "$^\\ddagger$" if r["early_stopping_in_covid"] > 0.5 else ""
         end = pd.Timestamp(r["early_stopping"].split("..")[1]).strftime("%b %Y")
-        lines.append(f"{end}{star} & {100 * r['covid_share_of_fit']:.0f} & {r['trees']} & "
-                     f"{r['frozen_saved_from2024'][0]:.2f} & {cell} \\\\")
-    lines.append(f"\\midrule\nRetrained every quarter & & & {rows[0]['refit_saved_from2024'][0]:.2f} & \\\\")
+        lines.append(f"{end}{covid} & {100 * r['covid_share_of_fit']:.0f} & {r['trees']} & {s} & {cell} \\\\")
+    lines.append(f"\\midrule\nRetrained every quarter & & & {saved[-1]} & \\\\")
     return "\n".join(lines) + "\n"
 
 
@@ -171,7 +203,8 @@ def config_rows():
     """Every shortlisted LightGBM booking configuration frozen at 2024Q1."""
     specs = json.loads((ROOT / "results/ml_v2/candidates_booking.json").read_text())["candidates"]
     rows = sorted([r for r in sweep() if r["anchor"] == "2024Q1"], key=lambda r: r["cost_from2024"][0])
-    pooled = est_ci([r["cost_from2024"] for r in rows])
+    pooled = est_ci([r["cost_from2024"] for r in rows],
+                    [starred("configs", "2024Q1", r["model"], "loss", "2024-2026H1") for r in rows])
     lines = []
     for r, cell in zip(rows, pooled):
         lines.append(f"{NAMES[r['model']]} & {specs[r['model']]['train_years']:.0f} & "
@@ -190,21 +223,19 @@ def by_year_rows():
                "Model chosen for 2023\\,Q1 (LightGBM Tweedie, default settings), trained for 2023\\,Q1"),
               ("2023Q1", "lightgbm trial 08", "LightGBM trial 08 (our final model), trained for 2023\\,Q1"),
               ("2024Q1", "lightgbm trial 08", "LightGBM trial 08 (our final model), trained for 2024\\,Q1")]
-    loss_cells = {}  # one est_ci call per year column, so each column is aligned on its own
-    for y in years:
-        column = est_ci([pick[(a, m)].get(f"cost_{y}") for a, m, _ in models])
-        for (a, m, _), cell in zip(models, column):
-            loss_cells[(a, m, y)] = cell
-    lines = ["Our system, saved ($\\uparrow$) & " + " & ".join(f"\\ens{{{retrained[y][0]:.2f}}}" for y in years) + " \\\\"]
+    def row(values, keys):
+        return " & ".join(est_ci([v], [starred("frozen", *k)])[0] if v is not None else "" for v, k in zip(values, keys))
+
+    lines = ["Our system, saved ($\\uparrow$) & "
+             + row([retrained[y] for y in years], [("system", "system", "saved", y) for y in years]) + " \\\\"]
     for a, m, label in models:
         r = pick[(a, m)]
         lines.append(f"\\addlinespace\n\\multicolumn{{5}}{{@{{}}l}}{{\\textit{{{label}}}}} \\\\")
-        for key, row in [("frozen_saved", "\\quad Frozen, saved ($\\uparrow$)"),
-                         ("refit_saved", "\\quad Retrained, saved ($\\uparrow$)")]:
-            lines.append(row + " & " + " & ".join(f"\\ens{{{r[f'{key}_{y}'][0]:.2f}}}" if f"{key}_{y}" in r else ""
-                                                  for y in years) + " \\\\")
-        lines.append("\\quad Loss from freezing ($\\downarrow$) & " + " & ".join(loss_cells[(a, m, y)] for y in years)
-                     + " \\\\")
+        for key, kind, title in [("frozen_saved", "frozen saved", "\\quad Frozen, saved ($\\uparrow$)"),
+                                 ("refit_saved", "retrained saved", "\\quad Retrained, saved ($\\uparrow$)"),
+                                 ("cost", "loss", "\\quad Loss from freezing ($\\downarrow$)")]:
+            lines.append(title + " & " + row([r.get(f"{key}_{y}") for y in years], [(a, m, kind, y) for y in years])
+                         + " \\\\")
     return "\n".join(lines) + "\n"
 
 
@@ -223,4 +254,7 @@ def write_latex():
 
 
 if __name__ == "__main__":
+    import sys
+    if "--latex" not in sys.argv:
+        all_methods()
     write_latex()

@@ -75,8 +75,10 @@ on-time pick's regret was 6.9--63.5 minutes per trip) are scored but never used 
 the one-time screening that built the shortlist used 2021\,Q3--Q4 (\cref{app:models}). All intervals are
 95\% percentile intervals from 2,000 resamples of whole days, because storms and outages affect many flights
 on the same day. Differences between two methods are paired: both are scored on the same resampled days.
-The intervals reflect which days were tested but not randomness in training, and are not adjusted for
-multiple comparisons.
+Each gain's two-sided p-value comes from its interval (normal approximation), Holm-corrected within each table;
+$^*$ marks gains significant at the 5\% level (\cref{app:significance}). Day resampling ignores randomness in
+training, so we also test every method against ours over the 14 test quarters, each with its own fits, with an exact
+sign-flip permutation test (\cref{tab:all-booking,tab:all-travel}).
 
 \textbf{Match to deployment.} The deployed system would follow these steps every quarter: refit on the newly
 published outcomes, check candidates on the quarters seen so far, and predict the next quarter. Because we

@@ -74,8 +74,9 @@ release layout.
 
 ## Reproducing the final results
 
-Run the steps in order; every step is resumable. The appendix tables in `docs/final_report/tables/` are written by
-`final_report_tables.py`, so do not edit them by hand. Other numbers in the report are copied from the result
+Run the steps in order; every step is resumable. The tables in `docs/final_report/tables/` (including the body of
+the main results and subgroup tables) are written by `final_report_tables.py` and `final_report_significance.py`,
+so do not edit them by hand. Other numbers in the report are copied from the result
 files named at the top of each `docs/final_report/sections/*.tex` file; update them from those files after a
 rerun.
 
@@ -135,6 +136,8 @@ The generated web app (`results/ml_v2/pilot/webapp/`) is not tracked.
 ```bash
 python scripts/report_tables.py --concise   # prints the main results by test year (ours, best baseline, difference)
 python scripts/final_report_tables.py       # appendix tables (every method, Module 2) and the Module 2 figure
+python scripts/final_report_significance.py # p-values (Holm-corrected), quarter-level tests, significance stars,
+                                            # main results/subgroup table rows, error-bar figure; rewrites the tables
 python scripts/fig_protocol.py --no-footnote --out docs/final_report/figures/train_val_test.pdf
 (cd docs/final_report && latexmk -pdf main.tex \
   && rm -f final_report_overleaf.zip && zip -qr final_report_overleaf.zip main.tex *.sty sections tables figures)
@@ -159,6 +162,7 @@ python docs/final_presentation/build_slides.py  # -> CWZZ_final_presentation.ppt
 | Travel-day subgroups (from `results/ml_v2/travel_minutes/subgroups_mae.csv`) | `run_travel_subgroups.sh` |
 | Module 2 figure and tables | `temporal_frozen.py`, `temporal_sweep.py`, `final_report_tables.py` |
 | Every method by test year (appendix) | `final_report_tables.py` |
+| Significance: p-values, Holm correction, quarter-level permutation tests, error-bar figure (from the files above; writes `results/ml_v2/report/significance_main.csv`, `quarter_tests_*.csv`) | `final_report_significance.py` |
 | Power for the ideal trial | `field_power_sets.py`, `field_power_ideal.py` |
 | Pilot | `pilot_build.py`, `pilot_webapp.py`, `pilot_collect.py`, `pilot_analyze.py`, `pilot_label_pool.py` |
 | Zero-shot LLM baseline (appendix) | `run_baselines.py` |

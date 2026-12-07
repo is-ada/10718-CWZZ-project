@@ -6,6 +6,12 @@
 We retrained every method below each quarter, as it would be in use, and scored it on all test quarters of the
 year. ``Ours'' is the configuration the selection rule chose for each quarter (\cref{sec:selection}). Every other
 row is one fixed configuration. Rows are sorted by the 2025 result. 2022 is a supplementary year.
+The last two columns compare each method with ours quarter by quarter over the 14 test quarters 2023\,Q1--2026\,Q2
+(\cref{app:significance}). ``Ours better by'' is the mean over quarters of the method's minutes minus ours, with a 95\%
+interval from inverting an exact sign-flip permutation test (all $2^{14}$ sign patterns). Quarters: in how many of
+the 14 ours was better. $^*$: significant at the 5\% level after Holm correction over the methods in the table.
+Because each quarter's models are separate fits, this test includes randomness in training; with 14 quarters, the
+smallest possible Holm-adjusted p-value is about 0.002.
 
 \begin{table}[H]
   \caption{Booking: regret per trip if travelers book the labeled flight, by test year. $\downarrow$: lower is
@@ -16,11 +22,13 @@ row is one fixed configuration. Rows are sorted by the 2025 result. 2022 is a su
   \label{tab:all-booking}
   \centering
   \small
-  \begin{tabular}{@{}l rrrrr@{}}
+  \setlength{\tabcolsep}{3.5pt}
+  \settowidth{\ciw}{\ci{$-$0.00}{00.00}}%
+  \begin{tabular}{@{}l rrrrr rr@{}}
     \toprule
-    & \multicolumn{5}{c}{Regret, minutes per trip ($\downarrow$)} \\
-    \cmidrule(l){2-6}
-    Method & 2022 & 2023 & 2024 & 2025 & 2026\,H1 \\
+    & \multicolumn{5}{c}{Regret, minutes per trip ($\downarrow$)} & \multicolumn{2}{c}{vs.\ ours, 2023\,Q1--2026\,Q2} \\
+    \cmidrule(lr){2-6}\cmidrule(l){7-8}
+    Method & 2022 & 2023 & 2024 & 2025 & 2026\,H1 & Ours better by ($\uparrow$) & Quarters \\
     \midrule
     \csname @@input\endcsname tables/all_methods_booking.tex 
     \bottomrule
@@ -36,11 +44,13 @@ row is one fixed configuration. Rows are sorted by the 2025 result. 2022 is a su
   \label{tab:all-travel}
   \centering
   \small
-  \begin{tabular}{@{}l rrrrr@{}}
+  \setlength{\tabcolsep}{3.5pt}
+  \settowidth{\ciw}{\ci{$-$0.00}{00.00}}%
+  \begin{tabular}{@{}l rrrrr rr@{}}
     \toprule
-    & \multicolumn{5}{c}{Error, minutes per flight ($\downarrow$)} \\
-    \cmidrule(l){2-6}
-    Method & 2022 & 2023 & 2024 & 2025 & 2026\,H1 \\
+    & \multicolumn{5}{c}{Error, minutes per flight ($\downarrow$)} & \multicolumn{2}{c}{vs.\ ours, 2023\,Q1--2026\,Q2} \\
+    \cmidrule(lr){2-6}\cmidrule(l){7-8}
+    Method & 2022 & 2023 & 2024 & 2025 & 2026\,H1 & Ours better by ($\uparrow$) & Quarters \\
     \midrule
     \csname @@input\endcsname tables/all_methods_travel_day.tex 
     \bottomrule
@@ -62,10 +72,11 @@ lost 0.30--0.44 minutes per trip each year (\cref{tab:configs}).
 \begin{table}[H]
   \caption{Our booking model (LightGBM trial~08) trained once at different dates and never updated, scored on
   2024\,Q1--2026\,Q2. Data to: the last day of data the model saw (the end of the 91 days used to decide when
-  to stop adding trees). $^*$: data end during COVID (March 2020--December 2021). COVID: percent of the training
+  to stop adding trees). $^\ddagger$: data end during COVID (March 2020--December 2021). COVID: percent of the training
   window in that period. Trees: number of trees kept. Saved: minutes of regret saved per trip against the on-time
   pick. Loss from freezing: the frozen model's regret minus that of the same model retrained every quarter (last
-  row), in minutes per trip, with a 95\% interval from 2,000 resamples of whole days. Windows that end by
+  row), in minutes per trip. Intervals: 95\%, from 2,000 resamples of whole days. $^*$: significant at the 5\% level
+  after Holm correction over the 15 comparisons in the table. Windows that end by
   2022\,Q4 start in May 2017, when full histories begin, so they are 3.1--4.8 years long. $\downarrow$: lower is
   better; $\uparrow$: higher is better.}
   \label{tab:sweep}
@@ -84,7 +95,8 @@ lost 0.30--0.44 minutes per trip each year (\cref{tab:configs}).
 \begin{table}[H]
   \caption{Every shortlisted LightGBM booking configuration, trained once for 2024\,Q1 and never updated. Loss
   from freezing: the frozen model's regret minus that of the same configuration retrained every quarter, by test
-  year and over all of 2024\,Q1--2026\,Q2 (with a 95\% interval from 2,000 resamples of whole days). Window: years
+  year and over all of 2024\,Q1--2026\,Q2 (with a 95\% interval from 2,000 resamples of whole days; $^*$: significant
+  at the 5\% level after Holm correction over the seven configurations). Window: years
   of training data. COVID: percent of the training window in March 2020--December 2021. Trees: number kept in the
   2024\,Q1 fit. Tweedie models predict minutes late; the others predict whether a flight is cancelled, diverted or
   at least an hour late. $\downarrow$: lower is better.}
@@ -108,7 +120,8 @@ lost 0.30--0.44 minutes per trip each year (\cref{tab:configs}).
   \caption{Minutes of regret saved per trip against the on-time pick, by test year, for our system and three
   models. Our system retrains and re-chooses its model every quarter (\cref{sec:built}). Each of the three models
   is shown trained once (frozen) and retrained every quarter. Loss from freezing: frozen regret minus retrained
-  regret, with a 95\% interval from 2,000 resamples of whole days. A positive loss means freezing did worse.
+  regret. Intervals: 95\%, from 2,000 resamples of whole days. $^*$: significant at the 5\% level after Holm
+  correction over the 37 comparisons in the table. A positive loss means freezing did worse.
   Blank: before the model was trained. $\downarrow$: lower is better; $\uparrow$: higher is better.}
   \label{tab:frozen}
   \centering
@@ -145,6 +158,54 @@ lost 0.30--0.44 minutes per trip each year (\cref{tab:configs}).
     Quarter & Our system & On-time pick & Frozen & Retrained & Frozen & Frozen & Retrained \\
     \midrule
     \csname @@input\endcsname tables/module2_by_quarter.tex 
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\clearpage
+\section{Significance Tests}
+\label{app:significance}
+
+\textbf{Day-resampling tests.} Every interval in the report is a 95\% percentile interval from 2,000 resamples of
+whole days, paired when it compares two methods (\cref{sec:selection}). We test each difference against zero with a
+two-sided p-value recovered from its interval by the normal approximation: $\text{SE} = (\text{high} -
+\text{low})/(2 \times 1.96)$, $z = \text{estimate}/\text{SE}$, $p = 2\,\Phi(-|z|)$. With 90 to 365 days per
+interval the resampled means are close to normal, so the approximation is close to the bootstrap's own p-value. We
+adjust with the Holm method within each table, counting every comparison the table reports, and, for comparisons
+quoted only in the text, within the group the sentence makes. The travel-day subgroup table counts 33 gains: 17
+subgroups (7 not shown) against two references, less the gain over assuming on time where the model expects on time,
+which is zero by construction (the estimate is within half a minute of the schedule). \Cref{tab:significance} lists every comparison quoted
+in the main text. The other tables mark theirs with a star, and \texttt{results/ml\_v2/report/significance\_main.csv}
+has every p-value.
+
+\textbf{Quarter-level tests.} Day resampling holds the trained models fixed. To include randomness in training, we
+also compare each method with ours quarter by quarter: each of the 14 test quarters from 2023\,Q1 has its own
+fitted models, so the 14 differences vary with training as well as with the days. Under the null hypothesis that a
+method is as good as ours, each quarterly difference is as likely to be positive as negative. The exact two-sided
+p-value counts the sign patterns, among all $2^{14}=16{,}384$, whose mean difference is at least as far from zero as
+the observed one. The interval collects every shift the test does not reject. Every baseline lost to ours in at
+least 13 of 14 quarters on both tasks ($p \le 0.002$ after Holm correction). None of the shortlisted booking
+configurations differs significantly from ours, which is the selection rule's job: it picks among near-equals. On
+the travel day, every regression on minutes is significantly worse than ours, while the distribution models are not
+distinguishable from it (\cref{tab:all-booking,tab:all-travel}). The test treats quarters as independent, which
+seasonal patterns may violate, and 14 quarters cannot detect differences of a few hundredths of a minute.
+
+\begin{table}[H]
+  \caption{Significance of every comparison quoted in the main text. Estimate: minutes per trip (booking) or per
+  flight (travel day), positive when the first-named method is better (for losses from freezing, when the frozen
+  model did worse), with a 95\% interval from 2,000 resamples of whole days. p: two-sided, from the interval (normal
+  approximation). Holm p: adjusted within the table the comparison comes from (\cref{tab:results}: 20 gains;
+  \cref{tab:frozen}: 37 comparisons; \cref{tab:sweep}: 15), or within the group shown (classifier over Tweedie: four
+  test years; re-choosing: two). $^*$: Holm-adjusted $p<0.05$. $^\dagger$Supplementary year.}
+  \label{tab:significance}
+  \centering
+  \footnotesize
+  \settowidth{\ciw}{\ci{$-$0.00}{0.00}}%
+  \begin{tabular}{@{}l l r r r@{}}
+    \toprule
+    Comparison & Years & Estimate & p & Holm p \\
+    \midrule
+    \csname @@input\endcsname tables/significance_main.tex 
     \bottomrule
   \end{tabular}
 \end{table}
@@ -413,6 +474,9 @@ The README documents each step.
       & \texttt{temporal\_frozen.py}, \texttt{temporal\_sweep.py} \\
     \rowsep
     \Cref{tab:all-booking,tab:all-travel}; the Module 2 tables & \texttt{final\_report\_tables.py} \\
+    \rowsep
+    Significance: stars, p-values, quarter-level tests, \cref{fig:gains,tab:significance}
+      & \texttt{final\_report\_significance.py} (also rewrites the tables above) \\
     \rowsep
     Power, \cref{tab:power} & \texttt{field\_power\_sets.py} (once per 2025 quarter),
       \texttt{field\_power\_ideal.py} \\

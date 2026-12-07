@@ -52,21 +52,21 @@ for 2024\,Q1 and at earlier dates (\cref{app:module2}).
 
 \textbf{Frozen versus retrained.} The frozen model lost most of its gain within three years
 (\cref{fig:frozen}). It saved 1.33 minutes per trip in 2023, 0.66 in 2024, 0.60 in 2025 and 0.20 in
-2026\,H1, where the interval includes zero. Our system saved 1.39, 1.42 and 1.32 from 2024 on. The same model
+2026\,H1, where the interval includes zero (Holm-adjusted $p=0.39$). Our system saved 1.39, 1.42 and 1.32 from 2024 on. The same model
 retrained every quarter kept saving 1.24--1.28 minutes, so the loss comes from not retraining. This loss was 0.62
-minutes per trip after one year and 1.03 after three (\cref{tab:frozen}).
+minutes per trip after one year and 1.03 after three ($p<0.001$; \cref{tab:frozen}).
 
 \textbf{Re-choosing.} In 2023 the frozen model did better than our system. With only six to nine past
 quarters to judge on, the system switched from the 2023\,Q1 model to a random forest and then to logistic
 regression. Both were weaker, and the system saved only 0.76 minutes in 2023. Retraining the 2023\,Q1 model
-every quarter instead would have saved 0.33 more (95\% interval 0.20--0.47). From 2024, with ten or more past
+every quarter instead would have saved 0.33 more (95\% interval 0.20--0.47, $p<0.001$). From 2024, with ten or more past
 quarters, the system settled on the model we use now, which beat the retrained 2023\,Q1 model by 0.13
-(0.06--0.19). So retraining kept most of the gain, and re-choosing added a little once there was enough history.
+(0.06--0.19, $p<0.001$). So retraining kept most of the gain, and re-choosing added a little once there was enough history.
 
 \textbf{Aging.} How fast a frozen model ages depends on the model. The model we use now aged far more slowly.
 Trained once for 2024\,Q1, it lost only 0.04 minutes per trip against retraining through 2026\,H1 (95\%
-interval $-$0.02 to 0.10; \cref{tab:frozen}). Trained once on data that ended in December 2021, during
-COVID, it lost 0.14 (0.07--0.20). That model is also two years older, so we cannot separate COVID from age
+interval $-$0.02 to 0.10, $p=0.23$; \cref{tab:frozen}). Trained once on data that ended in December 2021, during
+COVID, it lost 0.14 (0.07--0.20, $p<0.001$). That model is also two years older, so we cannot separate COVID from age
 (\cref{tab:sweep}).
 
 \textbf{One-tree models.} A retrained model can be broken without warning. In 2022\,Q1, every LightGBM

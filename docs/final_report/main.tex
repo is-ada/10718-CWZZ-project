@@ -32,10 +32,13 @@
 % Tables: a 95% interval, in gray.
 \newcommand{\ci}[2]{\textcolor{black!55}{[#1, #2]}}
 % Estimate and interval in one right-aligned cell (the interval in a box of fixed width \ciw, set per table);
+% \ecis{est}{low}{high}: the same with a star after the estimate, significant after Holm correction (p < 0.05);
 % \ens{est}: an estimate with no interval, aligned with the ones that have one.
 \newlength{\ciw}
-\newcommand{\eci}[3]{#1\hspace{4pt}\makebox[\ciw][l]{\ci{#2}{#3}}}
-\newcommand{\ens}[1]{#1\hspace{4pt}\makebox[\ciw]{}}
+\newcommand{\sigstar}{\rlap{$^{*}$}}
+\newcommand{\eci}[3]{#1\hspace{6pt}\makebox[\ciw][l]{\ci{#2}{#3}}}
+\newcommand{\ecis}[3]{#1\sigstar\hspace{6pt}\makebox[\ciw][l]{\ci{#2}{#3}}}
+\newcommand{\ens}[1]{#1\hspace{6pt}\makebox[\ciw]{}}
 % Text tables: a light rule between rows.
 \newcommand{\rowsep}{\arrayrulecolor{black!25}\specialrule{0.4pt}{1.5pt}{1.5pt}\arrayrulecolor{black}}
 \newcommand{\XX}[1]{\textcolor{red}{\textbf{#1}}}  % marks text a teammate still has to check
